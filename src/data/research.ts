@@ -41,7 +41,6 @@ export const projects: Project[] = [
       { label: 'Other samples', color: '--color-accent', style: 'dot' },
     ],
     papers: ['graebner2025globaljas', 'graebner2025global', 'graebner2024learning'],
-    code: { label: 'GTO_Halo_DM', href: 'https://github.com/jannikgraebner/GTO_Halo_DM' },
   },
   {
     id: 'transfer-learning',

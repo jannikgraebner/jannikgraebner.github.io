@@ -35,7 +35,8 @@ const rows = projects.map((project) => {
   const repo = repos[key];
   const stars = repo?.stargazers_count ?? 0;
   return {
-    name: project.name,
+    // with the owner, since a repository of the group is not mine alone
+    name: key,
     href: repo?.html_url ?? `https://github.com/${key}`,
     // a description in projects.json wins over the one on GitHub
     description: project.description ?? repo?.description ?? null,
@@ -47,9 +48,11 @@ const rows = projects.map((project) => {
 });
 ---
 
-<Base title="Projects" description={`Research code by ${site.name} on GitHub.`}>
+<Base title="Projects" description={`Software on GitHub that ${site.name} contributes to.`}>
   <h1 class="page-title">Projects</h1>
-  <p class="lede">Research code on <a href="https://github.com/jannikgraebner">GitHub</a>.</p>
+  <p class="lede">
+    Software I contribute to in our group, the <a href="https://github.com/beeson-group">Beeson Group</a>.
+  </p>
   <ul class="rows">
     {
       rows.map((row) => (

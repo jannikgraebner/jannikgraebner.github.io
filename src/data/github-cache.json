@@ -1,15 +1,28 @@
 {
-  "jannikgraebner/GTO_Halo_DM": {
-    "full_name": "jannikgraebner/GTO_Halo_DM",
-    "html_url": "https://github.com/jannikgraebner/GTO_Halo_DM",
-    "description": null,
-    "language": "Python",
+  "beeson-group/tycho": {
+    "full_name": "beeson-group/tycho",
+    "html_url": "https://github.com/beeson-group/tycho",
+    "description": "An open-source toolkit for effortless, interactive astrodynamics HTML visualizations",
+    "language": "TypeScript",
     "stargazers_count": 0,
-    "pushed_at": "2026-04-05T21:35:09Z",
-    "homepage": null,
-    "size": 16554,
+    "pushed_at": "2026-11-24T18:15:01Z",
+    "homepage": "https://pytycho.readthedocs.io/en/latest/examples/broucke.html",
+    "size": 3399,
     "topics": [],
     "archived": false,
-    "fetched_at": "2026-11-24T15:08:25.766Z"
+    "fetched_at": "2026-11-24T18:30:00.000Z"
+  },
+  "beeson-group/slides": {
+    "full_name": "beeson-group/slides",
+    "html_url": "https://github.com/beeson-group/slides",
+    "description": "Template and editor for Beeson group HTML presentations",
+    "language": "JavaScript",
+    "stargazers_count": 3,
+    "pushed_at": "2026-11-24T17:19:46Z",
+    "homepage": "https://beeson-group.github.io/slides/",
+    "size": 79237,
+    "topics": [],
+    "archived": false,
+    "fetched_at": "2026-11-24T18:30:00.000Z"
   }
 }
