@@ -1,0 +1,35 @@
+---
+// a TyCHO scene of the research page in a figure with its caption. the script (src/lib/tycho/figure.ts) loads the
+// scene when the figure nears the view; until then, and if it fails, the box keeps the scene's height
+import type { Project } from '../data/research';
+import { specs } from '../lib/tycho/scenes';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { ratio } = specs[project.scene];
+---
+
+<figure class="tycho-figure">
+  <div
+    class="tycho-box"
+    data-scene={project.scene}
+    data-label={project.label}
+    data-state="idle"
+    style={`--ratio-wide: ${ratio.wide}; --ratio-narrow: ${ratio.narrow}`}>
+    <p class="tycho-note tycho-loading">Loading the scene…</p>
+    <p class="tycho-note tycho-error">The scene could not be loaded.</p>
+  </div>
+  <figcaption>
+    <p>{project.caption}</p>
+    <p class="tycho-hint">{project.hint}</p>
+  </figcaption>
+</figure>
+
+<script>
+  import { mountTychoFigure } from '../lib/tycho/figure';
+
+  for (const box of document.querySelectorAll<HTMLElement>('.tycho-box[data-scene]')) mountTychoFigure(box);
+</script>

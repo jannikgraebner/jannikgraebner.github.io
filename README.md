@@ -70,19 +70,30 @@ and `CV_REPO=...` points to the CV repository elsewhere. Commit both files after
 ## Research page
 
 `src/pages/research.astro` lists the projects of `src/data/research.ts`: title, text, the papers (by their keys
-in `publications.bib`), and an animation drawn by the site itself (`src/lib/viz/`, mounted by
-`src/components/Viz.astro`). The animations are made from the TyCHO scenes of the talk deck
-`Research/Presentations/talk-ml-trajectory-generation` and of `Research/Auto_GNC_project/Auto_GNC/results/tycho`;
-`scripts/research/export.py` reads those scenes with pytycho, thins their data, and writes the compact packs
-`public/research/*.bin`, which a figure loads when it scrolls into view:
+in `publications.bib`), and a TyCHO scene (`src/components/TychoFigure.astro`), the same interactive scene as in the
+talk deck. The scenes come from `Research/Presentations/talk-ml-trajectory-generation/scenes/build/` and
+`Research/Auto_GNC_project/Auto_GNC/results/tycho/`; `scripts/research/export-scenes.mjs` copies each one's scene
+document and data container out of its page into `public/research/<id>.tys` and `<id>.tyd`:
 
 ```bash
-python3 scripts/research/export.py
+node scripts/research/export-scenes.mjs
 ```
 
-It needs numpy, scipy, and the tycho checkout at `Research/tycho` (`RESEARCH=...` points elsewhere than
-`~/Documents/PhD_Princeton/Research`). Commit the packs; CI never runs the export. A figure plays only while it
-is in view, has a pause button, and shows a still frame to visitors who prefer reduced motion.
+(`RESEARCH=...` points elsewhere than `~/Documents/PhD_Princeton/Research`.) Commit the files; CI never runs the
+export. The scenes are format 0.4, which the runtime in `public/vendor/tycho/` reads: the deck's
+`theme/vendor/tycho/tycho.js` (TyCHO 0.3.0 with the WebGL context pool of beeson-group/tycho#45), Apache-2.0, with
+its NOTICE and AUTHORS. The released TyCHO 0.3.x reads format 0.5 only, so a scene written again with a released
+pytycho needs that release's runtime there too.
+
+A figure loads the runtime, its scene, and its data when it nears the view, and plays while it is in view (a
+visitor who prefers reduced motion starts it with the play button). `src/lib/tycho/scenes.ts` adapts each scene to
+its figure: it scales the scene's texts and markers, which are in pixels for a slide, with the figure's width;
+below 640 px it stacks the panels (the guidance scene keeps only its trajectory) and moves titles and legends;
+and it swaps colors that do not read on the dark page. `src/lib/tycho/figure.ts` hides the viewer's title and
+panel headers, lets a vertical swipe or the mouse wheel scroll the page over a figure (a sideways drag still turns
+or pans the view, and a pinch or Ctrl or Cmd with the wheel zooms it), and loads the scene again when the theme or
+the width changes enough. A new scene needs an entry in `specs` there, its source in the export script, and a
+project in `src/data/research.ts`.
 
 ## Talks
 

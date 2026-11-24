@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Viz from '../components/Viz.astro';
+import TychoFigure from '../components/TychoFigure.astro';
 import publications from '../data/publications.json';
 import { intro, projects } from '../data/research';
 import { site } from '../data/site';
@@ -18,6 +18,10 @@ const papersOf = (keys: string[]) =>
 <Base title="Research" description={`Research projects of ${site.name}: diffusion models and neural networks for spacecraft trajectory design and guidance.`}>
   <h1 class="page-title">Research</h1>
   <p class="lede">{intro}</p>
+  <p class="research-credit">
+    The figures are made with <a href="https://github.com/beeson-group/tycho">TyCHO</a>, our group's library for interactive
+    astrodynamics visualizations.
+  </p>
 
   {
     projects.map((project) => (
@@ -26,7 +30,7 @@ const papersOf = (keys: string[]) =>
         {project.text.map((paragraph) => (
           <p class="project-text">{paragraph}</p>
         ))}
-        <Viz project={project} />
+        <TychoFigure project={project} />
         <div class="project-papers">
           <h3>Papers</h3>
           <ul>

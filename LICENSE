@@ -26,3 +26,8 @@ The site code started from the code of https://github.com/ClouD-161803/ClouD-161
 The texts under src/content/ and in the pages, the images under src/assets/ and public/images/,
 the publication data in src/data/publications.json, and the documents under public/files/ are the
 work of Jannik Graebner, and all rights to them are reserved unless a file says otherwise.
+
+public/vendor/tycho/ is the TyCHO runtime of the Beeson Group (https://github.com/beeson-group/tycho),
+under the Apache License 2.0, with its own LICENSE, NOTICE, AUTHORS, and THIRD_PARTY_NOTICES.md there.
+The scenes and data under public/research/ are research results of Jannik Graebner and coauthors, and
+all rights to them are reserved.

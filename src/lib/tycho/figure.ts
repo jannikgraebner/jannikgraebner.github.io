@@ -1,0 +1,154 @@
+// shows a TyCHO scene of the research page in its figure (src/components/TychoFigure.astro). when the figure first
+// nears the view, it loads the runtime (public/vendor/tycho/tycho.js, once per page), the scene, and its data, and
+// puts a <tycho-viewer> in the figure, which plays while it is in view (unless the visitor prefers reduced motion)
+// and has its own play, pause, scrubber, and speed. the scene is adapted to the figure's width and the site's theme
+// (./scenes.ts) and adapted again when either changes enough to matter
+import { currentTheme } from '../theme';
+import { adapt, scaleOf, specs, variantOf, type Scene, type SceneId, type Theme, type Variant } from './scenes';
+
+const RUNTIME = '/vendor/tycho/tycho.js';
+
+interface Viewer extends HTMLElement {
+  load(scene: string, data: Uint8Array): Promise<void>;
+}
+
+let runtime: Promise<void> | null = null;
+
+function loadRuntime(): Promise<void> {
+  runtime ??= new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = RUNTIME;
+    script.onload = () => void customElements.whenDefined('tycho-viewer').then(() => resolve());
+    script.onerror = () => {
+      runtime = null;
+      reject(new Error(`could not load ${RUNTIME}`));
+    };
+    document.head.append(script);
+  });
+  return runtime;
+}
+
+// what the site leaves out of the viewer's own page: the scene's title and the panel headers (the figure has its own
+// heading and caption), and the gutter's color, which the viewer draws over the scene's texts. a scene with inputs
+// keeps them, in a row over the panels. on a touch screen a vertical swipe over a panel scrolls the page, while a
+// sideways drag still turns or pans the view and two fingers zoom it
+const css = `
+  .root.lean { grid-template-rows: 1fr auto auto; }
+  .root.lean > header, .root.lean .phead { display: none; }
+  :host([data-inputs]) .root.lean { grid-template-rows: auto 1fr auto auto; }
+  :host([data-inputs]) .root.lean > header { display: flex; justify-content: center; background: none; border: 0; }
+  :host([data-inputs]) .root.lean > header > :not(.vars) { display: none; }
+  :host([data-inputs]) .root.lean > header input[type='range'] { width: min(420px, 45vw); }
+  :host([data-inputs]) .root.lean > header .field output { display: none; }
+  .root.lean .gutter { background: transparent; pointer-events: none; }
+  .pbody, .pbody canvas { touch-action: pan-y !important; }
+`;
+let sheet: CSSStyleSheet | null = null;
+
+function style(viewer: Viewer) {
+  const root = viewer.shadowRoot;
+  if (!root) return;
+  if (!sheet) {
+    sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+  }
+  if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+}
+
+export function mountTychoFigure(box: HTMLElement) {
+  const id = box.dataset.scene as SceneId;
+  const spec = specs[id];
+  if (!spec) return;
+
+  let source: Scene | null = null;
+  let data: Uint8Array | null = null;
+  let viewer: Viewer | null = null;
+  let shown: { variant: Variant; scale: number; theme: Theme } | null = null;
+  let busy = false;
+  let again = false;
+
+  // loads the scene into the viewer for the figure's current width and theme, unless what it shows already fits
+  const show = async () => {
+    if (!source || !data || !viewer) return;
+    if (busy) {
+      again = true;
+      return;
+    }
+    const width = box.clientWidth;
+    const theme = currentTheme();
+    viewer.setAttribute('theme', theme);
+    const want = { variant: variantOf(width), scale: scaleOf(id, width), theme };
+    const recolored = spec.colors !== undefined && shown?.theme !== theme;
+    if (shown && shown.variant === want.variant && Math.abs(want.scale / shown.scale - 1) < 0.15 && !recolored) return;
+    busy = true;
+    try {
+      await viewer.load(adapt(id, source, width, theme), data.slice());
+      style(viewer);
+      shown = want;
+      box.dataset.state = 'ready';
+    } catch (error) {
+      box.dataset.state = 'error';
+      console.error(error);
+    } finally {
+      busy = false;
+      if (again) {
+        again = false;
+        void show();
+      }
+    }
+  };
+
+  const start = async () => {
+    box.dataset.state = 'loading';
+    try {
+      const [, scene, bytes] = await Promise.all([
+        loadRuntime(),
+        fetch(`/research/${id}.tys`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status} ${r.url}`)))),
+        fetch(`/research/${id}.tyd`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status} ${r.url}`)))),
+      ]);
+      source = scene as Scene;
+      data = new Uint8Array(bytes);
+    } catch (error) {
+      box.dataset.state = 'error';
+      console.error(error);
+      return;
+    }
+    viewer = document.createElement('tycho-viewer') as Viewer;
+    viewer.setAttribute('lean', '');
+    viewer.setAttribute('autoplay', '');
+    if (spec.inputs) viewer.dataset.inputs = '';
+    viewer.setAttribute('aria-label', box.dataset.label ?? '');
+    box.append(viewer);
+    style(viewer);
+    await show();
+
+    let timer = 0;
+    new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => void show(), 250);
+    }).observe(box);
+    document.addEventListener('themechange', () => void show());
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => void show());
+  };
+
+  // the mouse wheel and a trackpad's two-finger scroll scroll the page over a figure, as everywhere else; a pinch
+  // on a trackpad (a wheel event with ctrlKey) or Ctrl or Cmd with the wheel still zooms the view under the pointer
+  box.addEventListener(
+    'wheel',
+    (event) => {
+      if (!event.ctrlKey && !event.metaKey) event.stopPropagation();
+    },
+    { capture: true },
+  );
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        void start();
+      }
+    },
+    { rootMargin: '400px 0px' },
+  );
+  observer.observe(box);
+}
