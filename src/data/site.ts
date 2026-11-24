@@ -1,12 +1,15 @@
 // the facts the layout and the about page share. keep them in step with content/sections/header.tex
 // of the CV repository
 export const site = {
-  name: 'Jannik Graebner',
+  // the site spells the name with the umlaut; the CV, ORCID, and the paper bylines use "Graebner",
+  // which the page metadata keeps as the alternate name so that a search for either finds the site
+  name: 'Jannik Gräbner',
+  alternateName: 'Jannik Graebner',
   role: 'PhD Candidate, Mechanical and Aerospace Engineering',
   affiliation: 'Princeton University',
   group: { name: 'Beeson Group', url: 'https://beeson.princeton.edu/' },
   description:
-    'Jannik Graebner, PhD candidate in Mechanical and Aerospace Engineering at Princeton University: spacecraft trajectory optimization, optimal control, and generative machine learning.',
+    'Jannik Gräbner, PhD candidate in Mechanical and Aerospace Engineering at Princeton University: spacecraft trajectory optimization, optimal control, and generative machine learning.',
   // the research interests line of the CV (content/sections/interests.tex)
   interests: ['Astrodynamics', 'Spacecraft trajectory optimization', 'Optimal control', 'Machine learning'],
 };

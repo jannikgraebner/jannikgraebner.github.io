@@ -5,6 +5,7 @@ import '@fontsource-variable/source-serif-4/wght.css';
 import '@fontsource-variable/source-serif-4/wght-italic.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import Backdrop from '../components/Backdrop.astro';
 import { links, site } from '../data/site';
 
 interface Props {
@@ -22,6 +23,7 @@ const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
+  alternateName: site.alternateName,
   jobTitle: site.role,
   affiliation: { '@type': 'CollegeOrUniversity', name: site.affiliation },
   url: Astro.site?.href,
@@ -39,6 +41,18 @@ const person = {
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)" />
+    <!-- a stored light or dark choice applies before the first paint, see src/lib/theme.ts -->
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+          for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+            meta.content = theme === 'dark' ? '#111317' : '#fbfaf7';
+          }
+        }
+      } catch {}
+    </script>
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -52,6 +66,7 @@ const person = {
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
+    <Backdrop />
     <a href="#main" class="skip">Skip to content</a>
     <div class="site">
       <Header />

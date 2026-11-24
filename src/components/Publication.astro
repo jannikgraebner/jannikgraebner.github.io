@@ -1,5 +1,8 @@
 ---
-// one entry of src/data/publications.json, written by scripts/sync-cv.mjs from the CV's publications.bib
+// one entry of src/data/publications.json, written by scripts/sync-cv.mjs from the CV's publications.bib.
+// the bib spells the name "Graebner" as in the bylines, and the site shows its own spelling instead
+import { site } from '../data/site';
+
 interface Props {
   pub: {
     title: string;
@@ -25,7 +28,7 @@ const status = pub.status === 'accepted' ? 'Accepted' : null;
       pub.authors.map((author, i) => (
         <>
           {i > 0 && ', '}
-          {author.me ? <strong>{author.name}</strong> : author.name}
+          {author.me ? <strong>{site.name}</strong> : author.name}
         </>
       ))
     }

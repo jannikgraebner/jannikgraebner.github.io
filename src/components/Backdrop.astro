@@ -1,0 +1,13 @@
+---
+// the canvas behind the page on which low-thrust spirals are drawn, by startBackdrop in
+// src/lib/backdrop.ts with the dynamics of src/lib/spirals.ts
+---
+
+<canvas class="backdrop" aria-hidden="true"></canvas>
+
+<script>
+  import { startBackdrop } from '../lib/backdrop';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.backdrop');
+  if (canvas) startBackdrop(canvas);
+</script>

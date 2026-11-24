@@ -1,6 +1,9 @@
-/* tokens: a light page with a dark counterpart, ink text, one cobalt accent */
+/* tokens: a light page with a dark counterpart, ink text, one cobalt accent. the page follows the
+   system's scheme until the visitor picks one with the button in the header, which sets data-theme on
+   <html> (see the head script in src/layouts/Base.astro). the dark values stand twice below, once for
+   the choice and once for the system, since CSS cannot share them between the two selectors */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --color-bg: #fbfaf7;
   --color-surface: #f2f0eb;
@@ -11,6 +14,8 @@
   --color-accent: #2747c4;
   --color-accent-soft: rgb(39 71 196 / 0.09);
   --color-award: #8a5a00;
+  /* the strength of the spiral backdrop, see src/lib/backdrop.ts */
+  --backdrop-alpha: 0.34;
 
   --font-sans: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
@@ -26,8 +31,25 @@
   --pad-x: 1rem;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #111317;
+  --color-surface: #1a1d23;
+  --color-line: #2c3038;
+  --color-text: #e8e9ed;
+  --color-subtle: #b4b8c1;
+  --color-muted: #8d929c;
+  --color-accent: #8ea4ff;
+  --color-accent-soft: rgb(142 164 255 / 0.12);
+  --color-award: #e3b55b;
+  --backdrop-alpha: 0.45;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
     --color-bg: #111317;
     --color-surface: #1a1d23;
     --color-line: #2c3038;
@@ -37,6 +59,7 @@
     --color-accent: #8ea4ff;
     --color-accent-soft: rgb(142 164 255 / 0.12);
     --color-award: #e3b55b;
+    --backdrop-alpha: 0.45;
   }
 }
 
@@ -68,9 +91,9 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
+/* the background lives on html only: a body background would paint over the backdrop canvas */
 body {
   min-height: 100dvh;
-  background: var(--color-bg);
   font-size: var(--fs-2);
 }
 
@@ -167,16 +190,41 @@ h3 {
   }
 }
 
-/* header: the mark and name on the left, the menu on the right, a hairline below */
+/* header: the mark and name on the left, the menu and the theme button on the right, a hairline below.
+   on a phone the name and the button share the first row and the menu takes the second */
 .site-header {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'mark toggle'
+    'nav nav';
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding-top: 1.25rem;
-  padding-bottom: 1rem;
+  gap: 0.25rem 1rem;
+  padding-top: 1rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--color-line);
+}
+
+.site-header .wordmark {
+  grid-area: mark;
+}
+
+.site-header nav {
+  grid-area: nav;
+}
+
+.theme-toggle {
+  grid-area: toggle;
+}
+
+@media (min-width: 40em) {
+  .site-header {
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: 'mark nav toggle';
+    gap: 0.5rem 1.25rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1rem;
+  }
 }
 
 .wordmark {
@@ -200,15 +248,18 @@ h3 {
 .nav-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  font-size: var(--fs-1);
+  gap: 0 0.75rem;
+  margin-inline: -0.4rem;
+  font-size: var(--fs-2);
 }
 
+/* the padding makes each link a finger-sized target on a phone (even the short "CV"), and the negative
+   margin of the list keeps the first link in line with the text below */
 .nav-list a {
+  display: inline-block;
+  padding: 0.5rem 0.4rem;
   color: var(--color-subtle);
   text-decoration: none;
-  padding-block: 0.15rem;
-  border-bottom: 2px solid transparent;
 }
 
 .nav-list a:hover {
@@ -217,7 +268,72 @@ h3 {
 
 .nav-list a[aria-current='page'] {
   color: var(--color-text);
-  border-bottom-color: var(--color-accent);
+  text-decoration: underline 2px var(--color-accent);
+  text-underline-offset: 0.4em;
+}
+
+@media (min-width: 40em) {
+  .nav-list {
+    gap: 0 0.5rem;
+    font-size: var(--fs-1);
+  }
+}
+
+/* the theme button shows the moon on a light page and the sun on a dark one */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: -0.5rem;
+  padding: 0;
+  color: var(--color-subtle);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--color-text);
+  background: var(--color-accent-soft);
+}
+
+.theme-toggle svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.theme-toggle .icon-sun,
+:root[data-theme='dark'] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-toggle .icon-sun {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .theme-toggle .icon-sun {
+    display: block;
+  }
+
+  :root:not([data-theme='light']) .theme-toggle .icon-moon {
+    display: none;
+  }
+}
+
+/* the low-thrust spirals behind the page, drawn by src/lib/backdrop.ts. the canvas is as tall as the
+   large viewport, which stays put while a phone's browser hides or shows its toolbar */
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
 }
 
 .site-footer {
@@ -345,12 +461,18 @@ h3 {
 
 .contact a {
   display: inline-block;
-  padding: 0.2rem 0.75rem;
+  padding: 0.4rem 0.85rem;
   border: 1px solid var(--color-line);
   border-radius: 999px;
   font-size: var(--fs-1);
   text-decoration: none;
   background: var(--color-bg);
+}
+
+@media (min-width: 40em) {
+  .contact a {
+    padding: 0.2rem 0.75rem;
+  }
 }
 
 .contact a:hover {

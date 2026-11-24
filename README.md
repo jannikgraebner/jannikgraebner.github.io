@@ -1,6 +1,6 @@
 # jannikgraebner.github.io
 
-Personal website of Jannik Graebner, served at https://jannikgraebner.github.io. A static site built with
+Personal website of Jannik Gräbner, served at https://jannikgraebner.github.io. A static site built with
 [Astro](https://astro.build), deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
 
 The code started from the site of [Claudio Vestini](https://github.com/ClouD-161803/ClouD-161803.github.io)
@@ -40,8 +40,18 @@ npm test
 - `src/data/projects.json`: the GitHub repositories on the projects page. The description comes from GitHub
   unless `description` is set here.
 - `src/assets/portrait.jpg`: optional. If the file exists, the home page shows it (`.png`/`.webp` work too).
-- `src/styles/global.css`: the one stylesheet, colour tokens at the top (light and dark).
+- `src/styles/global.css`: the one stylesheet, colour tokens at the top (light and dark, plus
+  `--backdrop-alpha`, the strength of the background animation).
+- `src/lib/theme.ts`: the light/dark button. The site follows the system until a visitor picks one;
+  the choice is kept in `localStorage`, and the head script in `src/layouts/Base.astro` applies it
+  before the first paint.
+- `src/lib/spirals.ts` and `src/lib/backdrop.ts`: the background, low-thrust spirals about a central
+  body (two-body dynamics with a small tangential thrust, tested in `spirals.test.mjs`). Visitors who
+  prefer reduced motion get a still frame; the drawing pauses in background tabs.
 - `src/components/Mark.astro` and `public/favicon.svg`: the spiral mark.
+- The site spells the name "Gräbner" (`src/data/site.ts`), also in the author lists of the
+  publications; the bib, CV, and paper bylines keep "Graebner", which the page metadata lists as the
+  alternate name.
 
 ## Updating from the CV
 
