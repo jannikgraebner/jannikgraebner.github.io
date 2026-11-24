@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import talks from '../data/talks.json';
+import { site } from '../data/site';
+
+interface Talk {
+  repo: string;
+  url: string;
+  title: string;
+  date: string;
+  venue: string | null;
+}
+
+// scripts/fetch-talks.mjs writes the list newest first: every public repository of jannikgraebner with
+// the topic `talk` and a GitHub Pages site, e.g. a deck made from the Beeson group template. the menu
+// shows this page only once the list is not empty
+const list = talks as Talk[];
+const day = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title="Talks" description={`Talks by ${site.name}, with their slides.`}>
+  <h1 class="page-title">Talks</h1>
+  {list.length === 0 && <p class="quiet">No talks with public slides yet.</p>}
+  <ul class="rows">
+    {
+      list.map((talk) => (
+        <li>
+          <a class="row-title" href={talk.url}>
+            {talk.title}
+          </a>
+          <p class="row-meta">
+            <time datetime={talk.date}>{day(talk.date)}</time>
+            {talk.venue && <span>{talk.venue}</span>}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

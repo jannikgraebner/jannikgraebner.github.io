@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import projects from '../data/projects.json';
+import cache from '../data/github-cache.json';
+import { site } from '../data/site';
+
+interface Repo {
+  full_name: string;
+  html_url: string;
+  description: string | null;
+  language: string | null;
+  stargazers_count: number;
+  pushed_at: string | null;
+  homepage: string | null;
+}
+
+// the page reads only the committed cache, which scripts/fetch-github.mjs refreshes before each build,
+// hence a build without network still passes
+const repos = cache as Record<string, Repo | undefined>;
+
+function monthYear(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
+const rows = projects.map((project) => {
+  const key = `${project.owner}/${project.name}`;
+  const repo = repos[key];
+  const stars = repo?.stargazers_count ?? 0;
+  return {
+    name: project.name,
+    href: repo?.html_url ?? `https://github.com/${key}`,
+    // a description in projects.json wins over the one on GitHub
+    description: project.description ?? repo?.description ?? null,
+    language: repo?.language ?? null,
+    stars: stars > 0 ? `${stars} ${stars === 1 ? 'star' : 'stars'}` : null,
+    updated: repo?.pushed_at ? monthYear(repo.pushed_at) : null,
+    homepage: repo?.homepage || null,
+  };
+});
+---
+
+<Base title="Projects" description={`Research code by ${site.name} on GitHub.`}>
+  <h1 class="page-title">Projects</h1>
+  <p class="lede">Research code on <a href="https://github.com/jannikgraebner">GitHub</a>.</p>
+  <ul class="rows">
+    {
+      rows.map((row) => (
+        <li>
+          <a class="row-title" href={row.href}>
+            {row.name}
+          </a>
+          {row.description && <p class="row-text">{row.description}</p>}
+          <p class="row-meta">
+            {row.language && <span>{row.language}</span>}
+            {row.stars && <span>{row.stars}</span>}
+            {row.updated && <span>updated {row.updated}</span>}
+            {row.homepage && <a href={row.homepage}>{hostOf(row.homepage)}</a>}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

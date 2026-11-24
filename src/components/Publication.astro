@@ -1,0 +1,47 @@
+---
+// one entry of src/data/publications.json, written by scripts/sync-cv.mjs from the CV's publications.bib
+interface Props {
+  pub: {
+    title: string;
+    authors: { name: string; me: boolean }[];
+    venue: string;
+    note: string | null;
+    year: number;
+    status: string | null;
+    award: string | null;
+    links: { label: string; url: string }[];
+  };
+}
+
+const { pub } = Astro.props;
+// a submitted manuscript names its journal in the venue ("Submitted to ..."), hence no second tag
+const status = pub.status === 'accepted' ? 'Accepted' : null;
+---
+
+<li class="pub">
+  <p class="pub-title">{pub.title}</p>
+  <p class="pub-authors">
+    {
+      pub.authors.map((author, i) => (
+        <>
+          {i > 0 && ', '}
+          {author.me ? <strong>{author.name}</strong> : author.name}
+        </>
+      ))
+    }
+  </p>
+  <p class="pub-venue">
+    <em>{pub.venue}</em>{pub.note && `, ${pub.note}`}, {pub.year}
+    {status && <span class="tag">{status}</span>}
+  </p>
+  {pub.award && <p class="pub-award">{pub.award}</p>}
+  {
+    pub.links.length > 0 && (
+      <p class="pub-links">
+        {pub.links.map((link) => (
+          <a href={link.url}>{link.label}</a>
+        ))}
+      </p>
+    )
+  }
+</li>

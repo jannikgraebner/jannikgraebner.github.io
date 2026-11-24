@@ -1,0 +1,60 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Publication from '../components/Publication.astro';
+import { Content as About } from '../content/about.md';
+import publications from '../data/publications.json';
+import { cvHref, links, site } from '../data/site';
+
+// a portrait is optional: drop src/assets/portrait.jpg (or .png, .webp) in and it shows
+const portraits = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{jpg,jpeg,png,webp}', { eager: true });
+const portrait = Object.values(portraits)[0]?.default;
+
+// the entries the CV marks `selected` in publications.bib, in the order of the publications page
+const selected = publications.filter((pub) => pub.selected);
+---
+
+<Base>
+  <section class="intro">
+    <div>
+      <h1>{site.name}</h1>
+      <p class="role">
+        {site.role}<br />
+        {site.affiliation} · <a href={site.group.url}>{site.group.name}</a>
+      </p>
+      <ul class="interests" aria-label="Research interests">
+        {site.interests.map((interest) => <li>{interest}</li>)}
+      </ul>
+      <ul class="contact">
+        <li><a class="primary" href={cvHref}>CV (PDF)</a></li>
+        {
+          links.map(({ label, href }) => (
+            <li>
+              <a href={href} rel={href.startsWith('https://') ? 'me' : undefined}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    {
+      portrait && (
+        <Image class="portrait" src={portrait} alt={site.name} width={304} height={304} densities={[1, 2]} loading="eager" />
+      )
+    }
+  </section>
+
+  <div class="prose"><About /></div>
+
+  <section class="section" aria-labelledby="selected">
+    <div class="section-head">
+      <h2 id="selected">Selected publications</h2>
+      <a href="/publications/">All {publications.length} publications</a>
+    </div>
+    <ul class="pub-list">
+      {selected.map((pub) => <Publication pub={pub} />)}
+    </ul>
+  </section>
+</Base>

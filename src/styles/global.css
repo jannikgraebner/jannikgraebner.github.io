@@ -1,0 +1,493 @@
+/* tokens: a light page with a dark counterpart, ink text, one cobalt accent */
+:root {
+  color-scheme: light dark;
+
+  --color-bg: #fbfaf7;
+  --color-surface: #f2f0eb;
+  --color-line: #e0ddd5;
+  --color-text: #1a1c21;
+  --color-subtle: #4a4e57;
+  --color-muted: #6e727c;
+  --color-accent: #2747c4;
+  --color-accent-soft: rgb(39 71 196 / 0.09);
+  --color-award: #8a5a00;
+
+  --font-sans: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+
+  --fs-0: 0.8125rem;
+  --fs-1: 0.9375rem;
+  --fs-2: 1.0625rem;
+  --fs-3: 1.25rem;
+  --fs-4: 1.75rem;
+  --fs-5: 2.375rem;
+
+  --measure: 44rem;
+  --pad-x: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #111317;
+    --color-surface: #1a1d23;
+    --color-line: #2c3038;
+    --color-text: #e8e9ed;
+    --color-subtle: #b4b8c1;
+    --color-muted: #8d929c;
+    --color-accent: #8ea4ff;
+    --color-accent-soft: rgb(142 164 255 / 0.12);
+    --color-award: #e3b55b;
+  }
+}
+
+@media (min-width: 40em) {
+  :root {
+    --pad-x: 1.5rem;
+  }
+}
+
+/* reset and base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--color-bg);
+  font-size: var(--fs-2);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+ul[class],
+ol[class] {
+  list-style: none;
+  padding: 0;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+/* page skeleton */
+.skip {
+  position: absolute;
+  top: 0.75rem;
+  left: var(--pad-x);
+  z-index: 1;
+  padding: 0.3rem 0.7rem;
+  font-size: var(--fs-1);
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.site-header,
+.main,
+.site-footer {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--pad-x));
+  margin-inline: auto;
+  padding-inline: var(--pad-x);
+}
+
+.main {
+  flex: 1;
+  padding-top: 2.5rem;
+  padding-bottom: 4rem;
+}
+
+.main:focus {
+  outline: none;
+}
+
+@media (min-width: 40em) {
+  .main {
+    padding-top: 3.5rem;
+  }
+}
+
+/* header: the mark and name on the left, the menu on the right, a hairline below */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: var(--fs-3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.wordmark .mark {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--color-accent);
+}
+
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: var(--fs-1);
+}
+
+.nav-list a {
+  color: var(--color-subtle);
+  text-decoration: none;
+  padding-block: 0.15rem;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-list a:hover {
+  color: var(--color-text);
+}
+
+.nav-list a[aria-current='page'] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-top: 1.25rem;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--color-line);
+  font-size: var(--fs-0);
+  color: var(--color-muted);
+}
+
+/* page furniture */
+.page-title {
+  font-size: var(--fs-4);
+}
+
+.lede {
+  margin-top: 0.75rem;
+  color: var(--color-subtle);
+}
+
+.quiet {
+  margin-top: 1.5rem;
+  color: var(--color-subtle);
+}
+
+.section {
+  margin-top: 3rem;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.section-head h2 {
+  font-size: var(--fs-3);
+}
+
+.section-head .count,
+.section-head a {
+  font-size: var(--fs-1);
+  color: var(--color-muted);
+}
+
+.section-head a {
+  color: var(--color-accent);
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.5em;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  font-size: var(--fs-0);
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--color-subtle);
+  white-space: nowrap;
+  vertical-align: 0.1em;
+}
+
+/* about page */
+.intro {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.intro h1 {
+  font-size: var(--fs-4);
+}
+
+@media (min-width: 40em) {
+  .intro {
+    grid-template-columns: 1fr auto;
+  }
+
+  .intro h1 {
+    font-size: var(--fs-5);
+  }
+}
+
+.role {
+  margin-top: 0.5rem;
+  color: var(--color-subtle);
+}
+
+.role a {
+  color: inherit;
+}
+
+.portrait {
+  order: -1;
+  width: 7.5rem;
+  height: 7.5rem;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid var(--color-line);
+}
+
+@media (min-width: 40em) {
+  .portrait {
+    order: 0;
+    width: 9.5rem;
+    height: 9.5rem;
+  }
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.contact a {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  font-size: var(--fs-1);
+  text-decoration: none;
+  background: var(--color-bg);
+}
+
+.contact a:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.contact .primary {
+  color: var(--color-bg);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.contact .primary:hover {
+  color: var(--color-bg);
+  background: var(--color-accent);
+  opacity: 0.88;
+}
+
+.interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.9rem;
+  font-size: var(--fs-1);
+  color: var(--color-muted);
+}
+
+/* the dot trails each item, hence a wrapped line never starts with one */
+.interests li:not(:last-child)::after {
+  content: '·';
+  margin-left: 0.5rem;
+}
+
+/* prose, the reading styles for a Markdown body */
+.prose {
+  margin-top: 2.25rem;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.prose > * + * {
+  margin-top: 1em;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose ul {
+  padding-left: 1.3em;
+}
+
+/* publications */
+.pub-list {
+  margin-top: 0.5rem;
+}
+
+.pub {
+  padding-block: 1rem;
+}
+
+.pub + .pub {
+  border-top: 1px dashed var(--color-line);
+}
+
+.pub-title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-2);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.pub-authors,
+.pub-venue,
+.pub-award,
+.pub-links {
+  margin-top: 0.2rem;
+  font-size: var(--fs-1);
+  color: var(--color-subtle);
+}
+
+.pub-authors strong {
+  color: var(--color-text);
+  font-weight: 650;
+}
+
+.pub-award {
+  color: var(--color-award);
+  font-weight: 600;
+}
+
+.pub-award::before {
+  content: '★ ';
+}
+
+.pub-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.pub-links a {
+  font-weight: 600;
+}
+
+/* projects and talks lists */
+.rows {
+  margin-top: 1.5rem;
+}
+
+.rows li {
+  padding-block: 1rem;
+}
+
+.rows li + li {
+  border-top: 1px dashed var(--color-line);
+}
+
+.row-title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-3);
+  font-weight: 600;
+}
+
+.row-text {
+  margin-top: 0.2rem;
+  color: var(--color-subtle);
+}
+
+.row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.25rem;
+  font-size: var(--fs-1);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}

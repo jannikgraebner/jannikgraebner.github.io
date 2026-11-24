@@ -1,0 +1,25 @@
+{
+  "name": "jannikgraebner.github.io",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "node scripts/fetch-github.mjs && node scripts/fetch-talks.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test",
+    "sync:cv": "node scripts/sync-cv.mjs",
+    "fetch:github": "node scripts/fetch-github.mjs",
+    "fetch:talks": "node scripts/fetch-talks.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/source-sans-3": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "astro": "^7.4.13",
+    "sharp": "^0.35.5"
+  }
+}

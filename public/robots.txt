@@ -1,0 +1,2 @@
+User-agent: *
+Sitemap: https://jannikgraebner.github.io/sitemap-index.xml

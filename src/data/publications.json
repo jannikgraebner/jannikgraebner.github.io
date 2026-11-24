@@ -1,0 +1,416 @@
+[
+  {
+    "key": "graebner2026transfer",
+    "kind": "journal",
+    "selected": true,
+    "title": "Transfer Learning of Multiobjective Indirect Low-Thrust Trajectories Using Diffusion Models and Markov Chain Monte Carlo",
+    "authors": [
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "The Journal of the Astronautical Sciences, vol. 73, art. 91",
+    "note": null,
+    "year": 2026,
+    "month": null,
+    "date": "2026-01-01",
+    "status": null,
+    "award": null,
+    "links": [
+      {
+        "label": "DOI",
+        "url": "https://doi.org/10.1007/s40295-026-00630-x"
+      }
+    ]
+  },
+  {
+    "key": "graebner2025globaljas",
+    "kind": "journal",
+    "selected": true,
+    "title": "Global Search for Optimal Low Thrust Spacecraft Trajectories Using Diffusion Models and the Indirect Method",
+    "authors": [
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "The Journal of the Astronautical Sciences, vol. 72, art. 62",
+    "note": null,
+    "year": 2025,
+    "month": null,
+    "date": "2025-01-01",
+    "status": null,
+    "award": null,
+    "links": [
+      {
+        "label": "DOI",
+        "url": "https://doi.org/10.1007/s40295-025-00535-1"
+      }
+    ]
+  },
+  {
+    "key": "graebner2026jgcd",
+    "kind": "review",
+    "selected": true,
+    "title": "Neural Costate Guidance for Autonomous Cislunar Low-Thrust Trajectory Generation",
+    "authors": [
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "Submitted to the Journal of Guidance, Control, and Dynamics",
+    "note": null,
+    "year": 2026,
+    "month": null,
+    "date": "2026-01-01",
+    "status": "submitted",
+    "award": null,
+    "links": []
+  },
+  {
+    "key": "palomo2026assessment",
+    "kind": "review",
+    "selected": false,
+    "title": "Assessment of Transfer Optimality from Cislunar Periodic Orbits via Analytical Bounds Considering Low-Lunar Orbit Geometry",
+    "authors": [
+      {
+        "name": "M. Palomo",
+        "me": false
+      },
+      {
+        "name": "A. Sinha",
+        "me": false
+      },
+      {
+        "name": "S. G. Jo",
+        "me": false
+      },
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "D. Canales",
+        "me": false
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "Submitted to Aerospace Science and Technology",
+    "note": null,
+    "year": 2026,
+    "month": null,
+    "date": "2026-01-01",
+    "status": "submitted",
+    "award": null,
+    "links": []
+  },
+  {
+    "key": "graebner2027neural",
+    "kind": "conference",
+    "selected": false,
+    "title": "Neural Costate Guidance for Autonomous Cislunar Low-Thrust Trajectory Generation",
+    "authors": [
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "AAS/AIAA Space Flight Mechanics Meeting, New Orleans, LA",
+    "note": "Paper AAS 27-656",
+    "year": 2027,
+    "month": 1,
+    "date": "2027-01-01",
+    "status": "accepted",
+    "award": null,
+    "links": []
+  },
+  {
+    "key": "elango2026comparative",
+    "kind": "conference",
+    "selected": false,
+    "title": "Comparative Study of Diffusion Model Variants for Spacecraft Trajectory Optimization",
+    "authors": [
+      {
+        "name": "S. Elango",
+        "me": false
+      },
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "AAS/AIAA Astrodynamics Specialist Conference, Whistler, BC, Canada",
+    "note": null,
+    "year": 2026,
+    "month": 7,
+    "date": "2026-07-01",
+    "status": null,
+    "award": null,
+    "links": []
+  },
+  {
+    "key": "schwartz2026debris",
+    "kind": "conference",
+    "selected": false,
+    "title": "A Framework for Long-Term Earth-Moon Debris Propagation",
+    "authors": [
+      {
+        "name": "J. Schwartz",
+        "me": false
+      },
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "AAS/AIAA Astrodynamics Specialist Conference, Whistler, BC, Canada",
+    "note": null,
+    "year": 2026,
+    "month": 7,
+    "date": "2026-07-01",
+    "status": null,
+    "award": null,
+    "links": []
+  },
+  {
+    "key": "graebner2026gradient",
+    "kind": "conference",
+    "selected": false,
+    "title": "Gradient-Informed Monte Carlo Fine-Tuning of Diffusion Models for Low-Thrust Trajectory Design",
+    "authors": [
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "AIAA SciTech Forum, Orlando, FL",
+    "note": null,
+    "year": 2026,
+    "month": 1,
+    "date": "2026-01-01",
+    "status": null,
+    "award": null,
+    "links": [
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2512.08705"
+      }
+    ]
+  },
+  {
+    "key": "graebner2025selfsupervised",
+    "kind": "conference",
+    "selected": false,
+    "title": "Self-Supervised Diffusion Model Fine-Tuning for Costate Initialization Using Markov Chain Monte Carlo",
+    "authors": [
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "AAS/AIAA Astrodynamics Specialist Conference, Boston, MA",
+    "note": "Paper AAS 25-634",
+    "year": 2025,
+    "month": 8,
+    "date": "2025-08-01",
+    "status": null,
+    "award": null,
+    "links": [
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2510.02527"
+      }
+    ]
+  },
+  {
+    "key": "palomo2025nearoptimal",
+    "kind": "conference",
+    "selected": false,
+    "title": "Near-Optimal Transfers from Varying Orbit Families to Low-Lunar Orbits via Analytical Lower-Bound Delta-V Comparison",
+    "authors": [
+      {
+        "name": "M. Palomo",
+        "me": false
+      },
+      {
+        "name": "A. Sinha",
+        "me": false
+      },
+      {
+        "name": "S. G. Jo",
+        "me": false
+      },
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "D. Canales",
+        "me": false
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "AAS/AIAA Astrodynamics Specialist Conference, Boston, MA",
+    "note": "Paper AAS 25-870",
+    "year": 2025,
+    "month": 8,
+    "date": "2025-08-01",
+    "status": null,
+    "award": null,
+    "links": []
+  },
+  {
+    "key": "graebner2025global",
+    "kind": "conference",
+    "selected": false,
+    "title": "Global Search for Optimal Low Thrust Spacecraft Trajectories Using Diffusion Models and the Indirect Method",
+    "authors": [
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "AAS/AIAA Space Flight Mechanics Meeting, Kaua'i, HI",
+    "note": null,
+    "year": 2025,
+    "month": 1,
+    "date": "2025-01-01",
+    "status": null,
+    "award": "John V. Breakwell Best Student Paper Award",
+    "links": [
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2501.07005"
+      }
+    ]
+  },
+  {
+    "key": "graebner2024learning",
+    "kind": "conference",
+    "selected": false,
+    "title": "Learning Optimal Control and Dynamical Structure of Global Trajectory Search Problems with Diffusion Models",
+    "authors": [
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "A. Li",
+        "me": false
+      },
+      {
+        "name": "A. Sinha",
+        "me": false
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "AAS/AIAA Astrodynamics Specialist Conference, Broomfield, CO",
+    "note": null,
+    "year": 2024,
+    "month": 8,
+    "date": "2024-08-01",
+    "status": null,
+    "award": null,
+    "links": [
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2410.02976"
+      }
+    ]
+  },
+  {
+    "key": "jo2024global",
+    "kind": "conference",
+    "selected": false,
+    "title": "Global Analysis of Optimal Trajectories from Earth-Moon 9:2 Near Rectilinear Halo Orbit to Low-Lunar Orbits",
+    "authors": [
+      {
+        "name": "S. G. Jo",
+        "me": false
+      },
+      {
+        "name": "A. Sinha",
+        "me": false
+      },
+      {
+        "name": "M. Palomo",
+        "me": false
+      },
+      {
+        "name": "Jannik Graebner",
+        "me": true
+      },
+      {
+        "name": "A. Anderson",
+        "me": false
+      },
+      {
+        "name": "J. Schmitt",
+        "me": false
+      },
+      {
+        "name": "D. Canales",
+        "me": false
+      },
+      {
+        "name": "Ryne Beeson",
+        "me": false
+      }
+    ],
+    "venue": "AAS/AIAA Astrodynamics Specialist Conference, Broomfield, CO",
+    "note": null,
+    "year": 2024,
+    "month": 8,
+    "date": "2024-08-01",
+    "status": null,
+    "award": null,
+    "links": []
+  }
+]
