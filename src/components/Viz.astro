@@ -1,0 +1,56 @@
+---
+// an animation of the research page in a figure with its legend and caption. the script mounts every figure of the
+// page (src/lib/viz/stage.ts): it loads the animation's data pack of public/research/ when it comes into view
+import type { Project } from '../data/research';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<figure class="viz-figure">
+  <div class="viz" data-viz={project.viz} data-state="idle">
+    <canvas role="img" aria-label={project.label}></canvas>
+    <p class="viz-note viz-loading">Loading the animation…</p>
+    <p class="viz-note viz-error">The animation could not be loaded.</p>
+    <button class="viz-toggle" type="button" aria-label="Pause the animation">
+      <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M8 5.5v13M16 5.5v13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+      </svg>
+      <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M8 5.2v13.6L19 12z" fill="currentColor"></path>
+      </svg>
+    </button>
+  </div>
+  <figcaption>
+    <ul class="legend">
+      {
+        project.legend.map((entry) => (
+          <li>
+            <span class:list={['swatch', entry.style]} style={`--swatch: var(${entry.color})`} aria-hidden="true" />
+            {entry.label}
+          </li>
+        ))
+      }
+    </ul>
+    <p>{project.caption}</p>
+  </figcaption>
+</figure>
+
+<script>
+  import { mountViz } from '../lib/viz/stage';
+  import type { Animation } from '../lib/viz/stage';
+
+  const loaders: Record<string, () => Promise<Animation>> = {
+    'reverse-diffusion': () => import('../lib/viz/reverse-diffusion').then((m) => m.reverseDiffusion('/research/reverse-diffusion.bin')),
+    homotopy: () => import('../lib/viz/homotopy').then((m) => m.homotopy('/research/homotopy.bin')),
+    guidance: () => import('../lib/viz/guidance').then((m) => m.guidance('/research/guidance.bin')),
+  };
+
+  for (const figure of document.querySelectorAll<HTMLElement>('.viz[data-viz]')) {
+    const load = loaders[figure.dataset.viz ?? ''];
+    if (load) mountViz(figure, load);
+  }
+</script>

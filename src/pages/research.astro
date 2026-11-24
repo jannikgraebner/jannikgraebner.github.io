@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Viz from '../components/Viz.astro';
+import publications from '../data/publications.json';
+import { intro, projects } from '../data/research';
+import { site } from '../data/site';
+
+// the papers of a project, by their keys in publications.bib, each linked to its DOI or arXiv page when it has one
+const papersOf = (keys: string[]) =>
+  keys.map((key) => {
+    const pub = publications.find((p) => p.key === key);
+    if (!pub) throw new Error(`research: no publication ${key} in src/data/publications.json`);
+    const where = pub.kind === 'review' ? pub.venue : `${pub.venue.split(',')[0]}, ${pub.year}`;
+    return { title: pub.title, where, href: pub.links[0]?.url ?? null, status: pub.status === 'accepted' ? 'accepted' : null };
+  });
+---
+
+<Base title="Research" description={`Research projects of ${site.name}: diffusion models and neural networks for spacecraft trajectory design and guidance.`}>
+  <h1 class="page-title">Research</h1>
+  <p class="lede">{intro}</p>
+
+  {
+    projects.map((project) => (
+      <section class="section project" id={project.id} aria-labelledby={`${project.id}-title`}>
+        <h2 id={`${project.id}-title`}>{project.title}</h2>
+        {project.text.map((paragraph) => (
+          <p class="project-text">{paragraph}</p>
+        ))}
+        <Viz project={project} />
+        <div class="project-papers">
+          <h3>Papers</h3>
+          <ul>
+            {papersOf(project.papers).map((paper) => (
+              <li>
+                {paper.href ? <a href={paper.href}>{paper.title}</a> : <span>{paper.title}</span>}
+                <span class="where">
+                  {' '}
+                  · {paper.where}
+                  {paper.status && ` (${paper.status})`}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {project.code && (
+            <p class="project-code">
+              Code: <a href={project.code.href}>{project.code.label}</a>
+            </p>
+          )}
+        </div>
+      </section>
+    ))
+  }
+</Base>

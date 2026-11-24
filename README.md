@@ -67,6 +67,23 @@ It reads `publications.bib` into `src/data/publications.json` (journal / review 
 repository first so the PDF is current. `CV_VARIANT=main npm run sync:cv` publishes another variant (the full master),
 and `CV_REPO=...` points to the CV repository elsewhere. Commit both files afterwards; CI never runs the sync.
 
+## Research page
+
+`src/pages/research.astro` lists the projects of `src/data/research.ts`: title, text, the papers (by their keys
+in `publications.bib`), and an animation drawn by the site itself (`src/lib/viz/`, mounted by
+`src/components/Viz.astro`). The animations are made from the TyCHO scenes of the talk deck
+`Research/Presentations/talk-ml-trajectory-generation` and of `Research/Auto_GNC_project/Auto_GNC/results/tycho`;
+`scripts/research/export.py` reads those scenes with pytycho, thins their data, and writes the compact packs
+`public/research/*.bin`, which a figure loads when it scrolls into view:
+
+```bash
+python3 scripts/research/export.py
+```
+
+It needs numpy, scipy, and the tycho checkout at `Research/tycho` (`RESEARCH=...` points elsewhere than
+`~/Documents/PhD_Princeton/Research`). Commit the packs; CI never runs the export. A figure plays only while it
+is in view, has a pause button, and shows a still frame to visitors who prefer reduced motion.
+
 ## Talks
 
 A public repository of `jannikgraebner` with the topic `talk` and a GitHub Pages site (e.g. a deck from the

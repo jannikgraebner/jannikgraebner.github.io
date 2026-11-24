@@ -16,6 +16,13 @@
   --color-award: #8a5a00;
   /* the strength of the spiral backdrop, see src/lib/backdrop.ts */
   --backdrop-alpha: 0.34;
+  /* the animations of the research page (src/lib/viz/): the highlighted path, the initial and target orbits, and
+     the Earth and the Moon */
+  --viz-highlight: #d23f3a;
+  --viz-initial: #d9822b;
+  --viz-target: #2b8cc4;
+  --viz-earth: #3a74c9;
+  --viz-moon: #8e949c;
 
   --font-sans: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
@@ -44,6 +51,11 @@
   --color-accent-soft: rgb(142 164 255 / 0.12);
   --color-award: #e3b55b;
   --backdrop-alpha: 0.45;
+  --viz-highlight: #ff6f61;
+  --viz-initial: #f0a24f;
+  --viz-target: #62bdf0;
+  --viz-earth: #5b93e6;
+  --viz-moon: #a9aeb5;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -60,6 +72,11 @@
     --color-accent-soft: rgb(142 164 255 / 0.12);
     --color-award: #e3b55b;
     --backdrop-alpha: 0.45;
+    --viz-highlight: #ff6f61;
+    --viz-initial: #f0a24f;
+    --viz-target: #62bdf0;
+    --viz-earth: #5b93e6;
+    --viz-moon: #a9aeb5;
   }
 }
 
@@ -612,4 +629,207 @@ h3 {
   font-size: var(--fs-1);
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* research page: a project's text, its animation with legend and caption, and its papers */
+.project h2 {
+  font-size: var(--fs-4);
+  margin-bottom: 0.75rem;
+}
+
+.project-text {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.project-text + .project-text {
+  margin-top: 0.75em;
+}
+
+.viz-figure {
+  margin-top: 1.5rem;
+}
+
+.viz {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+}
+
+.viz canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the shape of each animation before it loads, as its height() in src/lib/viz/ gives it, so that the page does not
+   jump: stacked panels below a figure width of 640 px (a window of 688 px), side by side above */
+.viz[data-viz='reverse-diffusion'] canvas {
+  aspect-ratio: 1 / 1.78;
+}
+
+.viz[data-viz='homotopy'] canvas {
+  aspect-ratio: 1 / 1.85;
+}
+
+.viz[data-viz='guidance'] canvas {
+  aspect-ratio: 1 / 0.82;
+}
+
+@media (min-width: 43em) {
+  .viz[data-viz='reverse-diffusion'] canvas {
+    aspect-ratio: 1 / 0.5;
+  }
+
+  .viz[data-viz='homotopy'] canvas {
+    aspect-ratio: 1 / 0.46;
+  }
+
+  .viz[data-viz='guidance'] canvas {
+    aspect-ratio: 1 / 0.56;
+  }
+}
+
+.viz-note {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  font-size: var(--fs-1);
+  color: var(--color-muted);
+}
+
+.viz[data-state='loading'] .viz-loading,
+.viz[data-state='error'] .viz-error {
+  display: grid;
+}
+
+.viz-toggle {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--color-subtle);
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.viz-toggle:hover {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+
+.viz-toggle svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.viz .icon-play,
+.viz[data-state='paused'] .icon-pause {
+  display: none;
+}
+
+.viz[data-state='paused'] .icon-play {
+  display: block;
+}
+
+.viz[data-state='idle'] .viz-toggle,
+.viz[data-state='loading'] .viz-toggle,
+.viz[data-state='error'] .viz-toggle {
+  display: none;
+}
+
+.viz-figure figcaption {
+  margin-top: 0.75rem;
+  font-size: var(--fs-1);
+  color: var(--color-subtle);
+}
+
+.viz-figure figcaption p {
+  margin-top: 0.5rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  font-size: var(--fs-0);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* a swatch draws its entry as the animation does: a line, dashed or dotted, a dot, or a diamond */
+.swatch {
+  display: inline-block;
+  width: 1.1rem;
+  border-top: 2px solid var(--swatch);
+}
+
+.swatch.dashed {
+  border-top-style: dashed;
+}
+
+.swatch.dotted {
+  border-top-style: dotted;
+}
+
+.swatch.dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.swatch.diamond {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: 0.15rem;
+  border: 1.6px solid var(--swatch);
+  transform: rotate(45deg);
+}
+
+.project-papers {
+  margin-top: 1.25rem;
+  font-size: var(--fs-1);
+}
+
+.project-papers h3 {
+  font-family: var(--font-sans);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.project-papers ul {
+  margin-top: 0.4rem;
+  padding-left: 1.1rem;
+}
+
+.project-papers li + li {
+  margin-top: 0.3rem;
+}
+
+.project-papers .where,
+.project-code {
+  color: var(--color-subtle);
+}
+
+.project-code {
+  margin-top: 0.5rem;
 }

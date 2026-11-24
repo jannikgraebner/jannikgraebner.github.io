@@ -5,6 +5,7 @@ import talks from '../data/talks.json';
 
 // the talks page joins the menu once scripts/fetch-talks.mjs finds a talk
 const nav = [
+  { label: 'Research', href: '/research/' },
   { label: 'Publications', href: '/publications/' },
   { label: 'Projects', href: '/projects/' },
   ...(talks.length > 0 ? [{ label: 'Talks', href: '/talks/' }] : []),

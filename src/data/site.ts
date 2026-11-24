@@ -19,9 +19,8 @@ export const links = [
   { label: 'Email', href: 'mailto:jg3607@princeton.edu' },
   { label: 'ORCID', href: 'https://orcid.org/0009-0003-2497-124X' },
   { label: 'GitHub', href: 'https://github.com/jannikgraebner' },
-  // add once the addresses are known:
-  // { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=...' },
-  // { label: 'LinkedIn', href: 'https://www.linkedin.com/in/...' },
+  { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=hnNIxEYAAAAJ' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jannik-gr%C3%A4bner-18858b232/' },
 ];
 
 export const cvHref = '/files/CV.pdf';
