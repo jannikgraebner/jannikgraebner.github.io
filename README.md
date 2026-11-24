@@ -53,8 +53,8 @@ npm run sync:cv
 
 It reads `publications.bib` into `src/data/publications.json` (journal / review / conference from the
 `keywords`, `selected` entries on the home page, `author+an = {N=me}` in bold) and copies
-`build/cv-industry/cv-industry.pdf` to `public/files/CV.pdf`. Run `bash scripts/check.sh` in the CV
-repository first so the PDF is current. `CV_VARIANT=cv-academic npm run sync:cv` publishes another variant,
+`build/cv-academic/cv-academic.pdf` to `public/files/CV.pdf`. Run `bash scripts/check.sh` in the CV
+repository first so the PDF is current. `CV_VARIANT=main npm run sync:cv` publishes another variant (the full master),
 and `CV_REPO=...` points to the CV repository elsewhere. Commit both files afterwards; CI never runs the sync.
 
 ## Talks

@@ -79,7 +79,12 @@
     "date": "2026-01-01",
     "status": "submitted",
     "award": null,
-    "links": []
+    "links": [
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2611.29100"
+      }
+    ]
   },
   {
     "key": "palomo2026assessment",
@@ -112,7 +117,7 @@
         "me": false
       }
     ],
-    "venue": "Submitted to Aerospace Science and Technology",
+    "venue": "Under review at Aerospace Science and Technology",
     "note": null,
     "year": 2026,
     "month": null,
