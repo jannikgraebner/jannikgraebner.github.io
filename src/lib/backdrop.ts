@@ -21,10 +21,23 @@ const FLIGHT = 0.16;
 
 const compute = () => ribbon(0.016, 120, 3);
 
-// the Moon is NASA's picture of the full Moon (public/images/moon.webp, see LICENSE), MOON_SIZE px across: larger
-// than to scale, so that it reads as the Moon. until the picture has loaded it is a dot, as the Earth is
-const MOON = '/images/moon.webp';
-const MOON_SIZE = 12;
+// the Earth and the Moon are NASA's pictures (see LICENSE), `size` px across: the Moon larger than to scale, so that
+// it reads as the Moon, the Earth smaller, so that it stays in the background. each picture is stored at every
+// density of DENSITIES, i.e. at that many times its size (picture(); written by scripts/images/bodies.mjs), and the
+// one for the screen's density is drawn pixel for pixel, so that it stays sharp. until it has loaded, a body is a
+// dot of radius `dot`
+export const BODIES = [
+  { name: 'earth', size: 28, dot: 3 },
+  { name: 'moon', size: 14, dot: 1.6 },
+] as const;
+export const DENSITIES = [1, 2, 3] as const;
+const MOON_SIZE = BODIES[1].size;
+
+// the path under public/ of the picture of a body, `px` pixels across
+export const picture = (name: string, px: number) => `/images/${name}-${px}.webp`;
+
+// the stored density for a screen of `dpr` device pixels per CSS px: the next one up, which is scaled down if need be
+const densityOf = (dpr: number) => DENSITIES.find((d) => d >= dpr - 0.01) ?? DENSITIES[DENSITIES.length - 1];
 
 // where the drawing sits: the point `at` of the rotating frame is put at the pixel (x, y), at `scale` px per
 // unit. the ring (about 0.8 in radius around x = 0.05) frames the text column: centred on the page, it runs
@@ -145,7 +158,7 @@ function measure(canvas: HTMLCanvasElement, lines: Line[]): View {
   return {
     width,
     height,
-    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    dpr: Math.min(window.devicePixelRatio || 1, DENSITIES[DENSITIES.length - 1]),
     paths,
     bodies: [body(-MU), body(1 - MU)],
     end: Math.max(...paths.map((path) => path.T)),
@@ -169,7 +182,7 @@ function stroke(ctx: CanvasRenderingContext2D, path: Path, t: number) {
   ctx.stroke();
 }
 
-function draw(ctx: CanvasRenderingContext2D, view: View, colors: Colors, t: number, moon: HTMLImageElement | null) {
+function draw(ctx: CanvasRenderingContext2D, view: View, colors: Colors, t: number, pictures: (HTMLImageElement | null)[]) {
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.clearRect(0, 0, view.width, view.height);
   ctx.lineCap = 'round';
@@ -188,22 +201,27 @@ function draw(ctx: CanvasRenderingContext2D, view: View, colors: Colors, t: numb
   ctx.globalAlpha = Math.min(1, colors.alpha * 1.4);
   for (const path of view.paths) if (path.kind === 'orbit') stroke(ctx, path, t);
 
-  // the Earth and the Moon
-  const [[ex, ey], [mx, my]] = view.bodies;
+  // the Earth and the Moon, as pictures, or as dots in the colour of the orbit
   ctx.fillStyle = colors.orbit;
-  dot(ctx, ex, ey, 3);
-  if (moon) {
-    ctx.globalAlpha = Math.min(1, colors.alpha * 2);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(moon, mx - MOON_SIZE / 2, my - MOON_SIZE / 2, MOON_SIZE, MOON_SIZE);
-  } else dot(ctx, mx, my, 1.6);
+  ctx.imageSmoothingQuality = 'high';
+  BODIES.forEach(({ size, dot }, i) => {
+    const [x, y] = view.bodies[i];
+    const image = pictures[i];
+    if (image) {
+      // in device pixels, on whole ones, at the size the picture is stored at (unless the density is fractional)
+      const px = Math.round(size * view.dpr);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = Math.min(1, colors.alpha * 2);
+      ctx.drawImage(image, Math.round(x * view.dpr - px / 2), Math.round(y * view.dpr - px / 2), px, px);
+    } else {
+      ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+      ctx.globalAlpha = Math.min(1, colors.alpha * 1.4);
+      ctx.beginPath();
+      ctx.arc(x, y, dot, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  });
   ctx.globalAlpha = 1;
-}
-
-function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, 2 * Math.PI);
-  ctx.fill();
 }
 
 function remembered(): boolean {
@@ -239,27 +257,38 @@ export function startBackdrop(canvas: HTMLCanvasElement) {
   // the clock of the trace in seconds, Infinity once it is complete
   let clock = traced ? Infinity : 0;
   let frame = 0;
-  let moon: HTMLImageElement | null = null;
+  // the pictures of the bodies by path, once loaded, and the paths asked for
+  const loaded = new Map<string, HTMLImageElement>();
+  const asked = new Set<string>();
+  const pictures = (dpr: number) => BODIES.map(({ name, size }) => loaded.get(picture(name, size * densityOf(dpr))) ?? null);
 
   const time = () => (view ? view.end * ease(Math.min(1, clock / TRACE)) : 0);
-  const render = () => view && draw(ctx, view, colors, clock === Infinity ? Infinity : time(), moon);
+  const render = () => view && draw(ctx, view, colors, clock === Infinity ? Infinity : time(), pictures(view.dpr));
 
-  const picture = new Image();
-  picture.src = MOON;
-  picture.decode().then(
-    () => {
-      moon = picture;
-      render();
-    },
-    // without the picture, the Moon stays a dot
-    () => {},
-  );
+  // loads the pictures for a screen of `dpr`; without its picture, a body stays a dot
+  const load = (dpr: number) => {
+    for (const { name, size } of BODIES) {
+      const src = picture(name, size * densityOf(dpr));
+      if (asked.has(src)) continue;
+      asked.add(src);
+      const image = new Image();
+      image.src = src;
+      image.decode().then(
+        () => {
+          loaded.set(src, image);
+          render();
+        },
+        () => {},
+      );
+    }
+  };
 
   const resize = () => {
     if (!drawing.length) return;
     view = measure(canvas, drawing);
     canvas.width = Math.round(view.width * view.dpr);
     canvas.height = Math.round(view.height * view.dpr);
+    load(view.dpr);
     render();
   };
 

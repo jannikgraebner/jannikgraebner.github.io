@@ -61,9 +61,15 @@ npm test
   group's [slides template](https://github.com/beeson-group/slides), the unstable tube of an L1 Lyapunov
   orbit toward the Earth with its stable mirror, after Amlan Sinha's figures. It frames the text column,
   with the L1 orbit in the right margin, and is held down behind the text by a CSS mask
-  (`--backdrop-under`). The Earth is a dot; the Moon is NASA's picture of the full Moon
-  (`public/images/moon.webp`, public domain, credited in `LICENSE`), larger than to scale, and the drawing
-  moves left by a few pixels where the right edge would cut it. It is traced over 42 s on the first page of
+  (`--backdrop-under`). The Earth and the Moon are NASA's pictures (public domain, credited in `LICENSE`),
+  the Moon larger than to scale, the Earth smaller, and the drawing moves left by a few pixels where the right
+  edge would cut the Moon. Each picture is stored at 1, 2, and 3 times its size (`public/images/earth-*.webp`,
+  `moon-*.webp`) and drawn pixel for pixel at the screen's density, so it stays sharp; after a change to a
+  size in `BODIES` of `src/lib/backdrop.ts`, write them again (the test `backdrop.test.mjs` checks them):
+
+  ```bash
+  node scripts/images/bodies.mjs
+  ``` It is traced over 42 s on the first page of
   a visit and on every reload, and still on pages reached by a link; visitors who prefer reduced motion
   always see it still.
 - `src/components/Social.astro`: the profile and email icons in the header, for the `links` of
