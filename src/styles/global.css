@@ -519,7 +519,16 @@ h3 {
   }
 }
 
-/* the logo of the group before its name (public/brand/, see LICENSE) */
+/* with the spaces around it, as wide a gap as between the interests */
+.role .sep {
+  margin-inline: 0.25rem;
+}
+
+/* the logo of the group before its name (public/brand/, see LICENSE), kept on one line with it */
+.role .group {
+  white-space: nowrap;
+}
+
 .role .group img {
   display: inline-block;
   width: 1.25em;

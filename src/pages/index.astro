@@ -21,7 +21,7 @@ const selected = publications.filter((pub) => pub.selected);
       <h1>{site.name}</h1>
       <p class="role">
         {site.role}<br />
-        {site.affiliation} ·
+        {site.affiliation}{' '}<span class="sep" aria-hidden="true">·</span>{' '}
         <a class="group" href={site.group.url}>
           <img src="/brand/logo-64.png" width="20" height="20" alt="" />{site.group.name}
         </a>
