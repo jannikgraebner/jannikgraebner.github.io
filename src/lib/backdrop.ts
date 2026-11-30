@@ -10,7 +10,7 @@ import { MU } from './manifolds/cr3bp.ts';
 import { ribbon, type Kind, type Line } from './manifolds/drawings.ts';
 
 // seconds of the trace, and the key under which a visit remembers that it has seen it
-const TRACE = 21;
+const TRACE = 42;
 const TRACED = 'backdrop-traced';
 
 // the width of the text column with its padding, --measure and --pad-x of src/styles/global.css
@@ -50,7 +50,7 @@ function readColors(): Colors {
   const token = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
   return {
     orbit: token('--manifold-orbit', '#1a1c21'),
-    stable: token('--manifold-stable', '#2747c4'),
+    stable: token('--manifold-stable', '#0e6b6f'),
     unstable: token('--manifold-unstable', '#b4541f'),
     alpha: Number.parseFloat(style.getPropertyValue('--backdrop-alpha')) || 0.4,
   };

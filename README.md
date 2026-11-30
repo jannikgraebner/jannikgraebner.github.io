@@ -50,10 +50,8 @@ npm test
   group's [slides template](https://github.com/beeson-group/slides), the unstable tube of an L1 Lyapunov
   orbit toward the Earth with its stable mirror, after Amlan Sinha's figures. It frames the text column,
   with the L1 orbit in the right margin, and is held down behind the text by a CSS mask
-  (`--backdrop-under`). It is traced over 21 s on the first page of a visit and on every reload, and still
+  (`--backdrop-under`). It is traced over 42 s on the first page of a visit and on every reload, and still
   on pages reached by a link; visitors who prefer reduced motion always see it still.
-- `src/components/PalettePreview.astro` (dev only, for now): buttons in `npm run dev` that try other accent
-  colours on the whole site. Delete it once a palette is written into `global.css`.
 - `src/components/Mark.astro` and `public/favicon.svg`: the spiral mark.
 - The site spells the name "Gräbner" (`src/data/site.ts`), also in the author lists of the
   publications; the bib, CV, and paper bylines keep "Graebner", which the page metadata lists as the
