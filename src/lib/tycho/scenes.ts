@@ -25,11 +25,18 @@ export interface SceneSpec {
   reference: Record<Variant, number>;
   // the scene's inputs, e.g. a slider, are shown in a row over the panels
   inputs?: boolean;
+  wide?(scene: Scene): void;
   narrow?(scene: Scene): void;
+  // the diameters in CSS px of these bodies at any width, in place of their scaled sizes
+  bodies?: Record<string, number>;
   colors?: Partial<Record<Theme, Record<string, string>>>;
 }
 
 const MIN_SCALE = 0.5;
+
+// texts are not scaled below this size in CSS px (nor above the size they were written at)
+export const MIN_TEXT = 10;
+const TEXTS = new Set(['label', 'text', 'legend', 'axes']);
 
 export const specs: Record<SceneId, SceneSpec> = {
   // the deck's slide 4: the synodic frame on the left, the cloud of samples in PCA space on the right, on a stage of
@@ -37,6 +44,8 @@ export const specs: Record<SceneId, SceneSpec> = {
   'reverse-diffusion': {
     ratio: { wide: 716 / 1534, narrow: 1.72 },
     reference: { wide: 1180, narrow: 560 },
+    // scaled with the figure, the Moon would shrink to a gray dot of 8 px, too small to show its image
+    bodies: { earth: 16, moon: 13 },
     narrow(scene) {
       scene.initial.layout = column('left', 'right', 0.5);
       const [synodic, pca, counter] = scene.overlays;
@@ -54,6 +63,15 @@ export const specs: Record<SceneId, SceneSpec> = {
     ratio: { wide: 0.4, narrow: 1.62 },
     reference: { wide: 1240, narrow: 600 },
     inputs: true,
+    // stacked, the legend of the samples would reach up into the ticks of the time of flight at the width of the text;
+    // in a row under the axis title (raised a little for it) it starts further left to fit down to NARROW px
+    wide(scene) {
+      const samplesLegend = scene.overlays[3];
+      samplesLegend.columns = 3;
+      samplesLegend.column_spacing = 1;
+      samplesLegend.at = [0.35, samplesLegend.at[1]];
+      scene.views.objectives.margin = { ...scene.views.objectives.margin, bottom: 0.25 };
+    },
     narrow(scene) {
       scene.initial.layout = column('left', 'right', 0.48);
       const [transferTitle, samplesTitle, transferLegend, samplesLegend] = scene.overlays;
@@ -71,15 +89,22 @@ export const specs: Record<SceneId, SceneSpec> = {
     ratio: { wide: 720 / 1280, narrow: 1.08 },
     // its legends and labels are packed tightly around the five panels, hence it keeps the proportions of its stage
     reference: { wide: 1280, narrow: 560 },
+    // at the width of the text, the legend of the costates would run past the right edge; it starts further left,
+    // where the legend of the trajectory has ended, with its columns closer
+    wide(scene) {
+      const costates = scene.overlays[1];
+      costates.at = [0.6, costates.at[1]];
+      costates.column_spacing = 0.6;
+    },
     narrow(scene) {
       scene.initial.layout = { kind: 'panel', id: 'trajectory' };
       scene.initial.panels = { trajectory: scene.initial.panels.trajectory };
       const [legend, , status] = scene.overlays;
       legend.at = [0.02, 0.012];
       legend.columns = 2;
-      status.at = [0.02, 0.215];
+      status.at = [0.02, 0.24];
       scene.overlays = [legend, status];
-      scene.views.trajectory.margin = { top: 0.26 };
+      scene.views.trajectory.margin = { top: 0.29 };
       // the clock's reading moves from the top right corner, where the legend now is, to the bottom right
       for (const layer of scene.views.trajectory.layers) {
         if (layer.kind === 'label' && layer.at?.screen) {
@@ -107,9 +132,11 @@ export function adapt(id: SceneId, source: Scene, width: number, theme: Theme): 
   const spec = specs[id];
   const scene: Scene = structuredClone(source);
   if (variantOf(width) === 'narrow') spec.narrow?.(scene);
+  else spec.wide?.(scene);
   const scale = scaleOf(id, width);
-  // lines thin out more slowly than the texts shrink, so that they stay visible on a phone
+  // lines thin out more slowly than the drawing shrinks, so that they stay visible on a phone
   resize(scene, scale, 0.4 + 0.6 * scale);
+  if (spec.bodies) sizeBodies(scene, spec.bodies);
   const colors = spec.colors?.[theme];
   if (colors) recolor(scene, colors);
   return JSON.stringify(scene);
@@ -122,8 +149,15 @@ function column(top: string, bottom: string, ratio: number) {
 // the keys whose numbers are in data units or are state, not CSS px: a camera's window, the clocks, the data
 const UNSCALED = new Set(['camera', 'clock', 'track_sets', 'initial', 'variables', 'controls', 'stages', 'frames']);
 
-// multiplies every size in CSS px by `scale` (texts, markers, heads, bodies, label offsets) and every line width by
-// `lines`
+// the factor by which a text written at `size` px is scaled where the drawing is scaled by `scale`: the same, but not
+// below MIN_TEXT px, and never enlarged
+export function textScale(size: number, scale: number): number {
+  return Math.max(scale, Math.min(1, MIN_TEXT / size));
+}
+
+// multiplies every size in CSS px by `scale` (markers, heads, bodies) and every line width by `lines`. a text (a
+// label, a title, a legend, the ticks of axes) is scaled by its own textScale instead, together with its offset and
+// what it holds, e.g. a legend's markers
 export function resize(node: unknown, scale: number, lines: number): void {
   if (Array.isArray(node)) {
     for (const item of node) resize(item, scale, lines);
@@ -131,6 +165,9 @@ export function resize(node: unknown, scale: number, lines: number): void {
   }
   if (node === null || typeof node !== 'object') return;
   const object = node as Record<string, unknown>;
+  if (typeof object.kind === 'string' && TEXTS.has(object.kind) && typeof object.size === 'number') {
+    scale = textScale(object.size, scale);
+  }
   for (const [key, value] of Object.entries(object)) {
     if (UNSCALED.has(key)) continue;
     if (typeof value === 'number') {
@@ -139,6 +176,15 @@ export function resize(node: unknown, scale: number, lines: number): void {
     } else if (key === 'offset' && Array.isArray(value) && value.every((v) => typeof v === 'number')) {
       object[key] = value.map((v) => v * scale);
     } else resize(value, scale, lines);
+  }
+}
+
+// gives the body layers of the listed bodies their diameter in CSS px
+export function sizeBodies(scene: Scene, bodies: Record<string, number>): void {
+  for (const view of Object.values(scene.views ?? {}) as Scene[]) {
+    for (const layer of view.layers ?? []) {
+      if (layer.kind === 'body' && bodies[layer.body] !== undefined) layer.size = bodies[layer.body];
+    }
   }
 }
 

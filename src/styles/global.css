@@ -682,26 +682,45 @@ h3 {
   margin-top: 0.75em;
 }
 
-/* a figure of the research page is wider than the text where the window has room, up to 60rem. its box holds the
-   TyCHO viewer of src/lib/tycho/figure.ts at the height its scene's spec (src/lib/tycho/scenes.ts) gives for the
-   figure's width, stacked below 640 px (NARROW there) and side by side above, plus 54 px for the viewer's transport
-   bar (or a scene's row of inputs over the panels and the thin bar under them), so that the page does not jump when
-   the scene loads */
+/* a figure of the research page is as wide as the text. its box holds the TyCHO viewer of src/lib/tycho/figure.ts at
+   the height its scene's spec (src/lib/tycho/scenes.ts) gives for the figure's width, stacked below 640 px (NARROW
+   there) and side by side above, plus --bar for the viewer's playback bar (or a scene's row of inputs over the panels
+   and the empty bar under them), so that the page does not jump when the scene loads */
 .tycho-figure {
-  --figure-w: min(60rem, 100vw - 2 * var(--pad-x));
-  width: var(--figure-w);
-  margin: 1.5rem 0 0 calc((100% - var(--figure-w)) / 2);
+  margin-top: 1.5rem;
   container-type: inline-size;
 }
 
 .tycho-box {
-  --bar: 54px;
+  --bar: 36px;
+  /* how far the page's background reaches past the scene, fading out (see ::before) */
+  --fade-x: var(--pad-x);
+  --fade-y: 1.25rem;
   position: relative;
   height: calc(100cqw * var(--ratio-narrow) + var(--bar));
-  overflow: hidden;
+}
+
+@media (min-width: 52rem) {
+  .tycho-box {
+    --fade-x: 2.5rem;
+  }
+}
+
+/* the viewer paints the page's background under its scene; around it, this background fades out into the backdrop
+   (src/components/Backdrop.astro), so that the scene has no edges. it stays within the page's side padding, and above
+   the figure within its top margin */
+.tycho-box::before {
+  --fade: linear-gradient(to right, transparent, #000 var(--fade-x), #000 calc(100% - var(--fade-x)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fade-y), #000 calc(100% - var(--fade-y)), transparent);
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--fade-y)) calc(-1 * var(--fade-x));
+  z-index: -1;
   background: var(--color-bg);
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
+  -webkit-mask-image: var(--fade);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade);
+  mask-composite: intersect;
 }
 
 @container (min-width: 640px) {

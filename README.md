@@ -104,15 +104,18 @@ export. The scenes are format 0.4, which the runtime in `public/vendor/tycho/` r
 its NOTICE and AUTHORS. The released TyCHO 0.3.x reads format 0.5 only, so a scene written again with a released
 pytycho needs that release's runtime there too.
 
-A figure loads the runtime, its scene, and its data when it nears the view, and plays while it is in view (a
-visitor who prefers reduced motion starts it with the play button). `src/lib/tycho/scenes.ts` adapts each scene to
-its figure: it scales the scene's texts and markers, which are in pixels for a slide, with the figure's width;
-below 640 px it stacks the panels (the guidance scene keeps only its trajectory) and moves titles and legends;
-and it swaps colors that do not read on the dark page. `src/lib/tycho/figure.ts` hides the viewer's title and
-panel headers, lets a vertical swipe or the mouse wheel scroll the page over a figure (a sideways drag still turns
-or pans the view, and a pinch or Ctrl or Cmd with the wheel zooms it), and loads the scene again when the theme or
-the width changes enough. A new scene needs an entry in `specs` there, its source in the export script, and a
-project in `src/data/research.ts`.
+A figure is as wide as the text, without a frame: the page's background behind it fades out into the backdrop.
+It loads the runtime, its scene, and its data when it nears the view, and plays while it is in view (a visitor
+who prefers reduced motion starts it with the play button). `src/lib/tycho/scenes.ts` adapts each scene to its
+figure: it scales the scene's markers and lines, which are in pixels for a slide, with the figure's width, and
+its texts too, but not below 10 px; it moves legends that would then collide (`wide` and `narrow` per scene);
+below 640 px it stacks the panels (the guidance scene keeps only its trajectory); it gives bodies fixed sizes
+where a scene asks for it (the reverse diffusion, whose Moon would otherwise shrink to a gray dot); and it swaps
+colors that do not read on the dark page. `src/lib/tycho/figure.ts` hides the viewer's title and panel headers,
+draws the playback bar and sliders in the site's accent, lets a vertical swipe or the mouse wheel scroll the page
+over a figure (a sideways drag still turns or pans the view, and a pinch or Ctrl or Cmd with the wheel zooms it),
+and loads the scene again when the theme or the width changes enough. A new scene needs an entry in `specs`
+there, its source in the export script, and a project in `src/data/research.ts`.
 
 ## Talks
 

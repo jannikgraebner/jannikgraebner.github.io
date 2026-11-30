@@ -30,9 +30,18 @@ function loadRuntime(): Promise<void> {
 
 // what the site leaves out of the viewer's own page: the scene's title and the panel headers (the figure has its own
 // heading and caption), and the gutter's color, which the viewer draws over the scene's texts. a scene with inputs
-// keeps them, in a row over the panels. on a touch screen a vertical swipe over a panel scrolls the page, while a
-// sideways drag still turns or pans the view and two fingers zoom it
+// keeps them, in a row over the panels. the playback bar and the sliders lose their box and take the site's accent
+// and line colors (global.css, which reach the viewer's shadow root by inheritance) in place of the viewer's orange.
+// on a touch screen a vertical swipe over a panel scrolls the page, while a sideways drag still turns or pans the
+// view and two fingers zoom it
 const css = `
+  .root {
+    --accent: var(--color-accent); --accent-hover: var(--color-accent); --accent-press: var(--color-accent);
+    --accent-tint: var(--color-accent-soft); --accent-2: var(--color-accent); --track: var(--color-line);
+  }
+  footer { padding: 4px 0 0; }
+  .cap { min-height: 32px; padding: 0; background: none; border: 0; }
+  .cap .scrub { margin: 0 4px; }
   .root.lean { grid-template-rows: 1fr auto auto; }
   .root.lean > header, .root.lean .phead { display: none; }
   :host([data-inputs]) .root.lean { grid-template-rows: auto 1fr auto auto; }
@@ -40,6 +49,7 @@ const css = `
   :host([data-inputs]) .root.lean > header > :not(.vars) { display: none; }
   :host([data-inputs]) .root.lean > header input[type='range'] { width: min(420px, 45vw); }
   :host([data-inputs]) .root.lean > header .field output { display: none; }
+  :host([data-inputs]) footer { padding: 0; }
   .root.lean .gutter { background: transparent; pointer-events: none; }
   .pbody, .pbody canvas { touch-action: pan-y !important; }
 `;
