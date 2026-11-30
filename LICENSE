@@ -34,3 +34,12 @@ public/vendor/tycho/ is the TyCHO runtime of the Beeson Group (https://github.co
 under the Apache License 2.0, with its own LICENSE, NOTICE, AUTHORS, and THIRD_PARTY_NOTICES.md there.
 The scenes and data under public/research/ are research results of Jannik Graebner and coauthors, and
 all rights to them are reserved.
+
+public/brand/ holds the logo of the Beeson Group, taken from brand/ of https://github.com/beeson-group/slides.
+It is a mark of Princeton University and of the Beeson Group, outside the license above, and may not be
+reused; see brand/NOTICE.md there.
+
+The GitHub, Google Scholar, and ORCID icons in src/components/Social.astro are from Simple Icons
+(https://simpleicons.org, CC0 1.0). The LinkedIn and envelope icons there are from Bootstrap Icons
+(https://icons.getbootstrap.com), MIT License, Copyright (c) 2019-2024 The Bootstrap Authors, under the
+same terms as the notice above.

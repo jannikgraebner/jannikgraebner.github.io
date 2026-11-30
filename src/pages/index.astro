@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import Publication from '../components/Publication.astro';
 import { Content as About } from '../content/about.md';
 import publications from '../data/publications.json';
-import { cvHref, links, site } from '../data/site';
+import { site } from '../data/site';
 
 // a portrait is optional: drop src/assets/portrait.jpg (or .png, .webp) in and it shows
 const portraits = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{jpg,jpeg,png,webp}', { eager: true });
@@ -21,22 +21,13 @@ const selected = publications.filter((pub) => pub.selected);
       <h1>{site.name}</h1>
       <p class="role">
         {site.role}<br />
-        {site.affiliation} · <a href={site.group.url}>{site.group.name}</a>
+        {site.affiliation} ·
+        <a class="group" href={site.group.url}>
+          <img src="/brand/logo-64.png" width="20" height="20" alt="" />{site.group.name}
+        </a>
       </p>
       <ul class="interests" aria-label="Research interests">
         {site.interests.map((interest) => <li>{interest}</li>)}
-      </ul>
-      <ul class="contact">
-        <li><a class="primary" href={cvHref}>CV (PDF)</a></li>
-        {
-          links.map(({ label, href }) => (
-            <li>
-              <a href={href} rel={href.startsWith('https://') ? 'me' : undefined}>
-                {label}
-              </a>
-            </li>
-          ))
-        }
       </ul>
     </div>
     {

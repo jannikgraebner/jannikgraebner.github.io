@@ -14,13 +14,14 @@ export const site = {
   interests: ['Astrodynamics', 'Spacecraft trajectory optimization', 'Optimal control', 'Machine learning'],
 };
 
-// the contact row on the about page and the profiles in the page metadata
+// the icons in the header (src/components/Social.astro, which has an icon for each label) and the profiles
+// in the page metadata
 export const links = [
-  { label: 'Email', href: 'mailto:jg3607@princeton.edu' },
+  { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=hnNIxEYAAAAJ' },
   { label: 'ORCID', href: 'https://orcid.org/0009-0003-2497-124X' },
   { label: 'GitHub', href: 'https://github.com/jannikgraebner' },
-  { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=hnNIxEYAAAAJ' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jannik-gr%C3%A4bner-18858b232/' },
+  { label: 'Email', href: 'mailto:jg3607@princeton.edu' },
 ];
 
 export const cvHref = '/files/CV.pdf';

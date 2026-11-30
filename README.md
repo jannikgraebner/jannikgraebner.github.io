@@ -52,7 +52,11 @@ npm test
   with the L1 orbit in the right margin, and is held down behind the text by a CSS mask
   (`--backdrop-under`). It is traced over 42 s on the first page of a visit and on every reload, and still
   on pages reached by a link; visitors who prefer reduced motion always see it still.
-- `src/components/Mark.astro` and `public/favicon.svg`: the spiral mark.
+- `src/components/Social.astro`: the profile and email icons in the header, for the `links` of
+  `src/data/site.ts` (each label needs an icon there).
+- `public/brand/`: the logo of the Beeson Group, from `brand/` of the group's slides template, as the
+  browser-tab icons and next to the group's name on the home page. It is a mark of Princeton University and
+  the group, not covered by this repository's license (see `LICENSE`).
 - The site spells the name "Gräbner" (`src/data/site.ts`), also in the author lists of the
   publications; the bib, CV, and paper bylines keep "Graebner", which the page metadata lists as the
   alternate name.
