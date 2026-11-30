@@ -31,11 +31,22 @@ npm test
 `npx astro dev stop`). `npm run build` writes `dist/`, after `scripts/fetch-github.mjs` and
 `scripts/fetch-talks.mjs` refresh `src/data/github-cache.json` and `src/data/talks.json`.
 
+### On a phone
+
+- In the browser pane of the Claude app, or in Chrome's or Safari's developer tools, a phone-sized view
+  shows the layout (not real touch or Safari's quirks).
+- On a real phone: stop `npm run dev` and run `npm run dev:phone`, which also serves the site on the local
+  network and prints a "Network" address such as `http://10.0.0.5:4321`. Open that on the phone, which must
+  be on the same network as the Mac. University Wi-Fi often blocks connections between devices; the
+  phone's personal hotspot, with the Mac connected to it, works. Anyone on that network can open the
+  address while the server runs, so stop it afterwards (`npx astro dev stop`) and use `npm run dev` again.
+- In the iOS Simulator (Xcode, after installing an iOS platform under Xcode > Settings > Components),
+  Safari reaches the site at http://localhost:4321.
+
 ## Where things live
 
 - `src/content/about.md`: the about text on the home page.
-- `src/data/site.ts`: name, title line, research interests, and the contact links (email, ORCID, GitHub;
-  add Google Scholar and LinkedIn there).
+- `src/data/site.ts`: name, title line, research interests, and the profile and email links of the header.
 - `src/data/publications.json`: written by `npm run sync:cv`, never by hand.
 - `src/data/projects.json`: the GitHub repositories on the projects page. The description comes from GitHub
   unless `description` is set here.

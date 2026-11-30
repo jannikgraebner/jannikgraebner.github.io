@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:phone": "astro dev --host",
     "prebuild": "node scripts/fetch-github.mjs && node scripts/fetch-talks.mjs",
     "build": "astro build",
     "preview": "astro preview",
