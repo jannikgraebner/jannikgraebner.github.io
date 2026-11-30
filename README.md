@@ -46,13 +46,14 @@ npm test
   the choice is kept in `localStorage`, and the head script in `src/layouts/Base.astro` applies it
   before the first paint.
 - `src/lib/manifolds/` and `src/lib/backdrop.ts`: the background, invariant manifolds of the Earth–Moon
-  system computed in the browser (planar CR3BP, tested in `manifolds.test.mjs`). The default is the
-  `wideRibbon` of the group's [slides template](https://github.com/beeson-group/slides): the unstable tube of
-  an L1 Lyapunov orbit toward the Earth with its stable mirror, after Amlan Sinha's figures. It frames the
-  text column, with the L1 orbit in the right margin, and is held down behind the text by a CSS mask
-  (`--backdrop-under`). The template's `tubes` (L1 and L2) are the other drawing; in `npm run dev`, add
-  `?backdrop=tubes` to a URL to see them. The drawing is traced once per visit (sessionStorage) and still
-  after that; visitors who prefer reduced motion see it still.
+  system computed in the browser (planar CR3BP, tested in `manifolds.test.mjs`): the `wideRibbon` of the
+  group's [slides template](https://github.com/beeson-group/slides), the unstable tube of an L1 Lyapunov
+  orbit toward the Earth with its stable mirror, after Amlan Sinha's figures. It frames the text column,
+  with the L1 orbit in the right margin, and is held down behind the text by a CSS mask
+  (`--backdrop-under`). It is traced over 21 s on the first page of a visit and on every reload, and still
+  on pages reached by a link; visitors who prefer reduced motion always see it still.
+- `src/components/PalettePreview.astro` (dev only, for now): buttons in `npm run dev` that try other accent
+  colours on the whole site. Delete it once a palette is written into `global.css`.
 - `src/components/Mark.astro` and `public/favicon.svg`: the spiral mark.
 - The site spells the name "Gräbner" (`src/data/site.ts`), also in the author lists of the
   publications; the bib, CV, and paper bylines keep "Graebner", which the page metadata lists as the

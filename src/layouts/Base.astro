@@ -6,6 +6,7 @@ import '@fontsource-variable/source-serif-4/wght-italic.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Backdrop from '../components/Backdrop.astro';
+import PalettePreview from '../components/PalettePreview.astro';
 import { links, site } from '../data/site';
 
 interface Props {
@@ -67,6 +68,7 @@ const person = {
   </head>
   <body>
     <Backdrop />
+    {import.meta.env.DEV && <PalettePreview />}
     <a href="#main" class="skip">Skip to content</a>
     <div class="site">
       <Header />

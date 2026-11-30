@@ -1,6 +1,6 @@
-// the drawings of the backdrop: the stable and unstable manifold tubes of Lyapunov orbits of the Earth-Moon
-// system, as in the backdrops `tubes` and `wideRibbon` of the Beeson group's slides template (src/scenes.ts
-// there, MIT). each is a list of lines in the rotating frame, the orbits themselves first
+// the drawing of the backdrop: the stable and unstable manifold tubes of an L1 Lyapunov orbit of the Earth-Moon
+// system, as in the backdrop `wideRibbon` of the Beeson group's slides template (src/scenes.ts there, MIT). it
+// is a list of lines in the rotating frame, the orbit itself first
 import { MU, closed, lagrange, lyapunov, open, propagate, step, type Member, type Strand } from './cr3bp.ts';
 
 // a line is an orbit, or a flight on its stable or unstable manifold
@@ -29,44 +29,6 @@ export function mirrored(s: Strand): Strand {
     times[i] = end - s.times[n - 1 - i];
   }
   return { pts, times, T: end };
-}
-
-// states of the orbit, one per step over its period T
-function sampled(orbit: Member, T: number): Float64Array[] {
-  const states: Float64Array[] = [];
-  const s = Float64Array.from(orbit.s);
-  for (let t = 0; t < T; t += step(s, H)) states.push(Float64Array.from(s));
-  return states;
-}
-
-// a copy of the state, kicked by plus or minus 1e-5 along its velocity
-function kicked(s0: Float64Array, sign: number): Float64Array {
-  const v = Math.hypot(s0[3], s0[4]);
-  const k = Float64Array.from(s0);
-  k[3] += (sign * 1e-5 * s0[3]) / v;
-  k[4] += (sign * 1e-5 * s0[4]) / v;
-  return k;
-}
-
-// the tubes of the Lyapunov orbit of amplitude A at Ln: flights of `span` periods from `phases` states along
-// the orbit, kicked to either side, each with its stable mirror
-export function tubes(n: 1 | 2, A: number, phases: number, span: number): Line[] {
-  const orbit = lyapunov(n, A, H);
-  if (!orbit) return [];
-  const whole = closed(orbit);
-  const states = sampled(orbit, whole.T);
-  const out: Line[] = [{ ...whole, kind: 'orbit' }];
-  for (let k = 0; k < phases; k += 1) {
-    const i = Math.floor((k / phases) * states.length);
-    for (const sign of [1, -1]) {
-      const path: number[] = [];
-      const times: number[] = [];
-      propagate(kicked(states[i], sign), H, span * whole.T, path, times, stopped);
-      const flight = open(path, times);
-      out.push({ ...flight, kind: 'unstable' }, { ...mirrored(flight), kind: 'stable' });
-    }
-  }
-  return out;
 }
 
 // unit directions of the unstable manifold along the orbit, one per sampled state: a small offset is flown

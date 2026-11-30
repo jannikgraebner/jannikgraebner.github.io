@@ -9,6 +9,5 @@
   import { startBackdrop } from '../lib/backdrop';
 
   const canvas = document.querySelector<HTMLCanvasElement>('canvas.backdrop');
-  const name = import.meta.env.DEV ? new URLSearchParams(location.search).get('backdrop') : null;
-  if (canvas) startBackdrop(canvas, name === 'tubes' ? 'tubes' : 'ribbon');
+  if (canvas) startBackdrop(canvas);
 </script>

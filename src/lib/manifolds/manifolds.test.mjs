@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MU, closed, jacobi, lagrange, lyapunov, step } from './cr3bp.ts';
-import { ribbon, tubes } from './drawings.ts';
+import { ribbon } from './drawings.ts';
 
 const H = 0.004;
 
@@ -39,7 +39,7 @@ test('the integrator keeps the Jacobi constant along a flight past the Moon', ()
 });
 
 test('each stable flight is the mirror of an unstable one, in time reversed', () => {
-  const lines = tubes(1, 0.0313, 4, 1);
+  const lines = ribbon(0.016, 4, 1);
   assert.equal(lines[0].kind, 'orbit');
   for (let i = 1; i < lines.length; i += 2) {
     const [u, s] = [lines[i], lines[i + 1]];

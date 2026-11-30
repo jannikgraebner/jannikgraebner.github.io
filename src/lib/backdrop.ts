@@ -1,23 +1,29 @@
 // draws invariant manifolds of the Earth-Moon system (src/lib/manifolds/) on the canvas behind the page: the
-// Lyapunov orbits as thin lines in the text colour, the flights on their unstable manifolds in a warm tone,
-// those on their stable manifolds in the accent. the drawing is computed once the page is idle, traced over a
-// few seconds on the first page of a visit, and still on every page after; a visitor who prefers reduced
-// motion sees it still from the start. the colours and the strength come from the theme's CSS tokens
-// (--manifold-*, --backdrop-alpha) and follow a change of theme
+// tube of an L1 Lyapunov orbit toward the Earth, as in the backdrop `wideRibbon` of the Beeson group's slides
+// template (after Amlan Sinha's figures). the orbit is a thin line in the text colour, the flights on its
+// unstable manifold are in a warm tone, those on its stable manifold in the accent. the drawing is computed
+// once the page is idle and traced over TRACE seconds on the first page of a visit and on every reload; a page
+// reached by a link within the visit shows it still, as does every page for a visitor who prefers reduced
+// motion. the colours and the strength come from the theme's CSS tokens (--manifold-*, --backdrop-alpha) and
+// follow a change of theme
 import { MU } from './manifolds/cr3bp.ts';
-import { ribbon, tubes, type Kind, type Line } from './manifolds/drawings.ts';
-
-type Name = 'tubes' | 'ribbon';
+import { ribbon, type Kind, type Line } from './manifolds/drawings.ts';
 
 // seconds of the trace, and the key under which a visit remembers that it has seen it
-const TRACE = 7;
+const TRACE = 21;
 const TRACED = 'backdrop-traced';
 
 // the width of the text column with its padding, --measure and --pad-x of src/styles/global.css
 const COLUMN = 44 * 16 + 2 * 24;
 
-// where a drawing sits: the point `at` of the rotating frame is put at the pixel (x, y), at `scale` px per
-// unit
+// the opacity of a flight, relative to that of the orbit: each is faint, and where they crowd they add up
+const FLIGHT = 0.16;
+
+const compute = () => ribbon(0.016, 120, 3);
+
+// where the drawing sits: the point `at` of the rotating frame is put at the pixel (x, y), at `scale` px per
+// unit. the ring (about 0.8 in radius around x = 0.05) frames the text column: centred on the page, it runs
+// through both margins, with the L1 orbit in the right one
 interface Place {
   at: [number, number];
   x: number;
@@ -25,40 +31,12 @@ interface Place {
   scale: number;
 }
 
-interface Drawing {
-  lines(): Line[];
-  place(width: number, height: number): Place;
-  // the opacity of a flight, relative to that of an orbit
-  flight: number;
+function place(width: number, height: number): Place {
+  const column = Math.min(width, COLUMN);
+  const margin = (width - column) / 2;
+  const radius = margin > 120 ? column / 2 + 0.55 * margin : 0.42 * width;
+  return { at: [0.05, 0], x: width / 2, y: height / 2, scale: radius / 0.8 };
 }
-
-const DRAWINGS: Record<Name, Drawing> = {
-  // the tubes of an L1 and an L2 Lyapunov orbit (the closing slide of the slides template). the Earth sits
-  // behind the middle of the text column and the Moon with the two orbits in the right margin
-  tubes: {
-    lines: () => [...tubes(1, 0.0313, 14, 2.2), ...tubes(2, 0.0408, 14, 2.2)],
-    place(width, height) {
-      const column = Math.min(width, COLUMN);
-      const margin = (width - column) / 2;
-      const moon = margin > 120 ? column / 2 + 0.5 * margin : 0.36 * width;
-      return { at: [0, 0], x: width / 2, y: height / 2, scale: moon / (1 - MU) };
-    },
-    flight: 0.5,
-  },
-  // the tube of an L1 Lyapunov orbit toward the Earth, flown once around it (the section slides)
-  ribbon: {
-    lines: () => ribbon(0.016, 120, 3),
-    // the ring (about 0.8 in radius around x = 0.05) frames the text column: centred on the page, it runs
-    // through both margins, with the L1 orbit in the right one
-    place(width, height) {
-      const column = Math.min(width, COLUMN);
-      const margin = (width - column) / 2;
-      const radius = margin > 120 ? column / 2 + 0.55 * margin : 0.42 * width;
-      return { at: [0.05, 0], x: width / 2, y: height / 2, scale: radius / 0.8 };
-    },
-    flight: 0.16,
-  },
-};
 
 interface Colors {
   orbit: string;
@@ -146,12 +124,12 @@ interface View {
   end: number;
 }
 
-function measure(canvas: HTMLCanvasElement, drawing: Drawing, lines: Line[]): View {
+function measure(canvas: HTMLCanvasElement, lines: Line[]): View {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
-  const place = drawing.place(width, height);
-  const paths = lines.map((line) => project(line, place));
-  const body = (x: number): [number, number] => [place.x + (x - place.at[0]) * place.scale, place.y + place.at[1] * place.scale];
+  const where = place(width, height);
+  const paths = lines.map((line) => project(line, where));
+  const body = (x: number): [number, number] => [where.x + (x - where.at[0]) * where.scale, where.y + where.at[1] * where.scale];
   return {
     width,
     height,
@@ -179,7 +157,7 @@ function stroke(ctx: CanvasRenderingContext2D, path: Path, t: number) {
   ctx.stroke();
 }
 
-function draw(ctx: CanvasRenderingContext2D, view: View, drawing: Drawing, colors: Colors, t: number) {
+function draw(ctx: CanvasRenderingContext2D, view: View, colors: Colors, t: number) {
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.clearRect(0, 0, view.width, view.height);
   ctx.lineCap = 'round';
@@ -190,7 +168,7 @@ function draw(ctx: CanvasRenderingContext2D, view: View, drawing: Drawing, color
   for (const path of view.paths) {
     if (path.kind === 'orbit') continue;
     ctx.strokeStyle = path.kind === 'stable' ? colors.stable : colors.unstable;
-    ctx.globalAlpha = colors.alpha * drawing.flight;
+    ctx.globalAlpha = colors.alpha * FLIGHT;
     stroke(ctx, path, t);
   }
   ctx.lineWidth = 1.1;
@@ -219,6 +197,12 @@ function remembered(): boolean {
   }
 }
 
+// a reload of the page (not a link within the site, nor the back button)
+function reloaded(): boolean {
+  const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  return entry?.type === 'reload';
+}
+
 function remember() {
   try {
     sessionStorage.setItem(TRACED, '1');
@@ -227,13 +211,12 @@ function remember() {
   }
 }
 
-export function startBackdrop(canvas: HTMLCanvasElement, name: Name = 'tubes') {
+export function startBackdrop(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const drawing = DRAWINGS[name];
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const traced = remembered() || reduced.matches;
-  let lines: Line[] = [];
+  const traced = reduced.matches || (remembered() && !reloaded());
+  let drawing: Line[] = [];
   let view: View | null = null;
   let colors = readColors();
   // the clock of the trace in seconds, Infinity once it is complete
@@ -241,11 +224,11 @@ export function startBackdrop(canvas: HTMLCanvasElement, name: Name = 'tubes') {
   let frame = 0;
 
   const time = () => (view ? view.end * ease(Math.min(1, clock / TRACE)) : 0);
-  const render = () => view && draw(ctx, view, drawing, colors, clock === Infinity ? Infinity : time());
+  const render = () => view && draw(ctx, view, colors, clock === Infinity ? Infinity : time());
 
   const resize = () => {
-    if (!lines.length) return;
-    view = measure(canvas, drawing, lines);
+    if (!drawing.length) return;
+    view = measure(canvas, drawing);
     canvas.width = Math.round(view.width * view.dpr);
     canvas.height = Math.round(view.height * view.dpr);
     render();
@@ -269,7 +252,7 @@ export function startBackdrop(canvas: HTMLCanvasElement, name: Name = 'tubes') {
   };
 
   const start = () => {
-    lines = drawing.lines();
+    drawing = compute();
     resize();
     if (!traced) remember();
     play();
