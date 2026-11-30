@@ -19,7 +19,22 @@ const isActive = (href: string) => path === strip(href) || path.startsWith(`${st
 
 <header class="site-header">
   <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>{site.name}</a>
-  <Social />
+  <div class="tools">
+    <Social />
+    <button class="theme-toggle" type="button" aria-label="Switch between light and dark mode" title="Light or dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+        <path
+          d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.55 1.55M17.15 17.15l1.55 1.55M5.3 18.7l1.55-1.55M17.15 6.85l1.55-1.55"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"></path>
+      </svg>
+    </button>
+  </div>
   <nav aria-label="Site">
     <ul class="nav-list">
       {
@@ -33,19 +48,6 @@ const isActive = (href: string) => path === strip(href) || path.startsWith(`${st
       }
     </ul>
   </nav>
-  <button class="theme-toggle" type="button" aria-label="Switch between light and dark mode" title="Light or dark mode">
-    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
-    </svg>
-    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
-      <path
-        d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.55 1.55M17.15 17.15l1.55 1.55M5.3 18.7l1.55-1.55M17.15 6.85l1.55-1.55"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"></path>
-    </svg>
-  </button>
 </header>
 
 <script>
