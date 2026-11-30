@@ -21,6 +21,11 @@ const FLIGHT = 0.16;
 
 const compute = () => ribbon(0.016, 120, 3);
 
+// the Moon is NASA's picture of the full Moon (public/images/moon.webp, see LICENSE), MOON_SIZE px across: larger
+// than to scale, so that it reads as the Moon. until the picture has loaded it is a dot, as the Earth is
+const MOON = '/images/moon.webp';
+const MOON_SIZE = 12;
+
 // where the drawing sits: the point `at` of the rotating frame is put at the pixel (x, y), at `scale` px per
 // unit. the ring (about 0.8 in radius around x = 0.05) frames the text column: centred on the page, it runs
 // through both margins, with the L1 orbit in the right one
@@ -35,8 +40,15 @@ function place(width: number, height: number): Place {
   const column = Math.min(width, COLUMN);
   const margin = (width - column) / 2;
   const radius = margin > 120 ? column / 2 + 0.55 * margin : 0.42 * width;
-  return { at: [0.05, 0], x: width / 2, y: height / 2, scale: radius / 0.8 };
+  const scale = radius / 0.8;
+  // where the Moon would be cut by the right edge, e.g. on a phone, the drawing moves left by up to NUDGE px to
+  // show all of it; where it would take more, the Moon is left off the page
+  const over = width / 2 + (1 - MU - 0.05) * scale + MOON_SIZE / 2 + 4 - width;
+  const x = width / 2 - (over > 0 && over <= NUDGE ? over : 0);
+  return { at: [0.05, 0], x, y: height / 2, scale };
 }
+
+const NUDGE = 12;
 
 interface Colors {
   orbit: string;
@@ -157,7 +169,7 @@ function stroke(ctx: CanvasRenderingContext2D, path: Path, t: number) {
   ctx.stroke();
 }
 
-function draw(ctx: CanvasRenderingContext2D, view: View, colors: Colors, t: number) {
+function draw(ctx: CanvasRenderingContext2D, view: View, colors: Colors, t: number, moon: HTMLImageElement | null) {
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.clearRect(0, 0, view.width, view.height);
   ctx.lineCap = 'round';
@@ -177,16 +189,21 @@ function draw(ctx: CanvasRenderingContext2D, view: View, colors: Colors, t: numb
   for (const path of view.paths) if (path.kind === 'orbit') stroke(ctx, path, t);
 
   // the Earth and the Moon
+  const [[ex, ey], [mx, my]] = view.bodies;
   ctx.fillStyle = colors.orbit;
-  for (const [[x, y], r] of [
-    [view.bodies[0], 3],
-    [view.bodies[1], 1.6],
-  ] as const) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, 2 * Math.PI);
-    ctx.fill();
-  }
+  dot(ctx, ex, ey, 3);
+  if (moon) {
+    ctx.globalAlpha = Math.min(1, colors.alpha * 2);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(moon, mx - MOON_SIZE / 2, my - MOON_SIZE / 2, MOON_SIZE, MOON_SIZE);
+  } else dot(ctx, mx, my, 1.6);
   ctx.globalAlpha = 1;
+}
+
+function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 2 * Math.PI);
+  ctx.fill();
 }
 
 function remembered(): boolean {
@@ -222,9 +239,21 @@ export function startBackdrop(canvas: HTMLCanvasElement) {
   // the clock of the trace in seconds, Infinity once it is complete
   let clock = traced ? Infinity : 0;
   let frame = 0;
+  let moon: HTMLImageElement | null = null;
 
   const time = () => (view ? view.end * ease(Math.min(1, clock / TRACE)) : 0);
-  const render = () => view && draw(ctx, view, colors, clock === Infinity ? Infinity : time());
+  const render = () => view && draw(ctx, view, colors, clock === Infinity ? Infinity : time(), moon);
+
+  const picture = new Image();
+  picture.src = MOON;
+  picture.decode().then(
+    () => {
+      moon = picture;
+      render();
+    },
+    // without the picture, the Moon stays a dot
+    () => {},
+  );
 
   const resize = () => {
     if (!drawing.length) return;

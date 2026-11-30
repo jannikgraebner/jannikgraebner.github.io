@@ -26,9 +26,14 @@ The site code started from the code of https://github.com/ClouD-161803/ClouD-161
 https://github.com/beeson-group/slides (MIT, Copyright (c) 2026 Beeson group, Princeton University),
 which in turn ported its engine from Claudio Vestini's site. The license above covers the code of this
 repository and not its content.
-The texts under src/content/ and in the pages, the images under src/assets/ and public/images/,
-the publication data in src/data/publications.json, and the documents under public/files/ are the
-work of Jannik Graebner, and all rights to them are reserved unless a file says otherwise.
+The texts under src/content/ and in the pages, the images under src/assets/ and public/images/
+(except public/images/moon.webp, below), the publication data in src/data/publications.json, and the
+documents under public/files/ are the work of Jannik Graebner, and all rights to them are reserved unless
+a file says otherwise.
+
+public/images/moon.webp, the Moon of the background, is NASA imagery in the public domain: the full-Moon
+frame of "Moon Phase and Libration, 2023" by NASA's Scientific Visualization Studio
+(https://svs.gsfc.nasa.gov/5048), cut out of its black background and scaled down to 64 px.
 
 public/vendor/tycho/ is the TyCHO runtime of the Beeson Group (https://github.com/beeson-group/tycho),
 under the Apache License 2.0, with its own LICENSE, NOTICE, AUTHORS, and THIRD_PARTY_NOTICES.md there.
