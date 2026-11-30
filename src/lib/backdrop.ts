@@ -1,187 +1,299 @@
-// draws the low-thrust spirals of src/lib/spirals.ts on the canvas behind the page. the central body sits
-// to the upper right, the trails fade with age, and a short plume marks each craft while it thrusts.
-// the colours and the strength come from the theme's CSS tokens (--color-accent, --color-muted,
-// --backdrop-alpha) and follow a change of theme. a visitor who prefers reduced motion sees one still
-// frame, and the drawing pauses while the tab is hidden
-import { R_EXTENT, advanceScene, createScene, fadeOf, seeded, type Craft, type Scene } from './spirals';
+// draws invariant manifolds of the Earth-Moon system (src/lib/manifolds/) on the canvas behind the page: the
+// Lyapunov orbits as thin lines in the text colour, the flights on their unstable manifolds in a warm tone,
+// those on their stable manifolds in the accent. the drawing is computed once the page is idle, traced over a
+// few seconds on the first page of a visit, and still on every page after; a visitor who prefers reduced
+// motion sees it still from the start. the colours and the strength come from the theme's CSS tokens
+// (--manifold-*, --backdrop-alpha) and follow a change of theme
+import { MU } from './manifolds/cr3bp.ts';
+import { ribbon, tubes, type Kind, type Line } from './manifolds/drawings.ts';
 
-// simulation time per second of wall time: the innermost orbits take about five seconds
-const SPEED = 1.5;
-// the trails are drawn in this many steps of opacity, one path per step
-const LEVELS = 8;
+type Name = 'tubes' | 'ribbon';
 
-interface View {
-  width: number;
-  height: number;
-  dpr: number;
-  cx: number;
-  cy: number;
+// seconds of the trace, and the key under which a visit remembers that it has seen it
+const TRACE = 7;
+const TRACED = 'backdrop-traced';
+
+// the width of the text column with its padding, --measure and --pad-x of src/styles/global.css
+const COLUMN = 44 * 16 + 2 * 24;
+
+// where a drawing sits: the point `at` of the rotating frame is put at the pixel (x, y), at `scale` px per
+// unit
+interface Place {
+  at: [number, number];
+  x: number;
+  y: number;
   scale: number;
-  // a factor on the theme's --backdrop-alpha, lower where the drawing runs behind the text
-  strength: number;
 }
 
+interface Drawing {
+  lines(): Line[];
+  place(width: number, height: number): Place;
+  // the opacity of a flight, relative to that of an orbit
+  flight: number;
+}
+
+const DRAWINGS: Record<Name, Drawing> = {
+  // the tubes of an L1 and an L2 Lyapunov orbit (the closing slide of the slides template). the Earth sits
+  // behind the middle of the text column and the Moon with the two orbits in the right margin
+  tubes: {
+    lines: () => [...tubes(1, 0.0313, 14, 2.2), ...tubes(2, 0.0408, 14, 2.2)],
+    place(width, height) {
+      const column = Math.min(width, COLUMN);
+      const margin = (width - column) / 2;
+      const moon = margin > 120 ? column / 2 + 0.5 * margin : 0.36 * width;
+      return { at: [0, 0], x: width / 2, y: height / 2, scale: moon / (1 - MU) };
+    },
+    flight: 0.5,
+  },
+  // the tube of an L1 Lyapunov orbit toward the Earth, flown once around it (the section slides)
+  ribbon: {
+    lines: () => ribbon(0.016, 120, 3),
+    // the ring (about 0.8 in radius around x = 0.05) frames the text column: centred on the page, it runs
+    // through both margins, with the L1 orbit in the right one
+    place(width, height) {
+      const column = Math.min(width, COLUMN);
+      const margin = (width - column) / 2;
+      const radius = margin > 120 ? column / 2 + 0.55 * margin : 0.42 * width;
+      return { at: [0.05, 0], x: width / 2, y: height / 2, scale: radius / 0.8 };
+    },
+    flight: 0.16,
+  },
+};
+
 interface Colors {
-  accent: string;
-  muted: string;
+  orbit: string;
+  stable: string;
+  unstable: string;
   alpha: number;
 }
 
 function readColors(): Colors {
   const style = getComputedStyle(document.documentElement);
+  const token = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
   return {
-    accent: style.getPropertyValue('--color-accent').trim() || '#2747c4',
-    muted: style.getPropertyValue('--color-muted').trim() || '#6e727c',
+    orbit: token('--manifold-orbit', '#1a1c21'),
+    stable: token('--manifold-stable', '#2747c4'),
+    unstable: token('--manifold-unstable', '#b4541f'),
     alpha: Number.parseFloat(style.getPropertyValue('--backdrop-alpha')) || 0.4,
   };
 }
 
-// the width of the text column with its padding, --measure and --pad-x of src/styles/global.css
-const COLUMN = 44 * 16 + 2 * 24;
+// a line in canvas pixels, thinned to the points that keep it within TOLERANCE px of the full line, with the
+// flight time of each kept point
+interface Path {
+  kind: Kind;
+  px: Float32Array;
+  times: Float32Array;
+  T: number;
+}
 
-// where the right margin beside the text column is wide enough, the system sits in it, below the
-// portrait. otherwise it sits low in the bottom right corner, smaller and fainter, behind the text and
-// away from the header and the portrait
-function measure(canvas: HTMLCanvasElement): View {
+const TOLERANCE = 0.25;
+
+function project(line: Line, place: Place): Path {
+  const n = line.times.length;
+  const xs = new Float32Array(n);
+  const ys = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) {
+    xs[i] = place.x + (line.pts[2 * i] - place.at[0]) * place.scale;
+    ys[i] = place.y - (line.pts[2 * i + 1] - place.at[1]) * place.scale;
+  }
+  // Douglas-Peucker, with a stack in place of recursion
+  const keep = new Uint8Array(n);
+  keep[0] = 1;
+  keep[n - 1] = 1;
+  const stack = [0, n - 1];
+  while (stack.length) {
+    const b = stack.pop() as number;
+    const a = stack.pop() as number;
+    const dx = xs[b] - xs[a];
+    const dy = ys[b] - ys[a];
+    const length = Math.hypot(dx, dy) || 1;
+    let worst = 0;
+    let at = -1;
+    for (let i = a + 1; i < b; i += 1) {
+      const d = Math.abs((xs[i] - xs[a]) * dy - (ys[i] - ys[a]) * dx) / length;
+      if (d > worst) {
+        worst = d;
+        at = i;
+      }
+    }
+    if (worst > TOLERANCE) {
+      keep[at] = 1;
+      stack.push(a, at, at, b);
+    }
+  }
+  let count = 0;
+  for (let i = 0; i < n; i += 1) count += keep[i];
+  const px = new Float32Array(2 * count);
+  const times = new Float32Array(count);
+  for (let i = 0, k = 0; i < n; i += 1) {
+    if (!keep[i]) continue;
+    px[2 * k] = xs[i];
+    px[2 * k + 1] = ys[i];
+    times[k] = line.times[i];
+    k += 1;
+  }
+  return { kind: line.kind, px, times, T: line.T };
+}
+
+interface View {
+  width: number;
+  height: number;
+  dpr: number;
+  paths: Path[];
+  bodies: [number, number][];
+  // the time on the clock of the longest line, at which the trace is complete
+  end: number;
+}
+
+function measure(canvas: HTMLCanvasElement, drawing: Drawing, lines: Line[]): View {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const margin = (width - Math.min(width, COLUMN)) / 2;
-  const roomy = margin > 260;
-  const radius = roomy ? Math.min(margin * 0.9, height * 0.42, 380) : Math.min(width * 0.45, height * 0.3, 220);
+  const place = drawing.place(width, height);
+  const paths = lines.map((line) => project(line, place));
+  const body = (x: number): [number, number] => [place.x + (x - place.at[0]) * place.scale, place.y + place.at[1] * place.scale];
   return {
     width,
     height,
-    dpr,
-    cx: roomy ? width - margin / 2 : width * 0.85,
-    cy: height * (roomy ? 0.55 : 0.75),
-    scale: radius / R_EXTENT,
-    strength: roomy ? 1 : 0.7,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    paths,
+    bodies: [body(-MU), body(1 - MU)],
+    end: Math.max(...paths.map((path) => path.T)),
   };
 }
 
-function drawCraft(ctx: CanvasRenderingContext2D, craft: Craft, view: View, colors: Colors) {
-  const px = (x: number) => view.cx + x * view.scale;
-  const py = (y: number) => view.cy - y * view.scale;
-  const points = craft.phase === 'gone' ? craft.trail : [...craft.trail, { x: craft.x, y: craft.y, swept: craft.swept }];
-
-  // the trail, split where its opacity steps down, with older points fainter
-  let level = -1;
-  for (let i = 1; i < points.length; i += 1) {
-    const next = Math.ceil((1 - fadeOf(craft, points[i])) ** 1.3 * LEVELS);
-    if (next !== level) {
-      if (level > 0) ctx.stroke();
-      level = next;
-      ctx.globalAlpha = (colors.alpha * level) / LEVELS;
-      ctx.beginPath();
-      ctx.moveTo(px(points[i - 1].x), py(points[i - 1].y));
-    }
-    ctx.lineTo(px(points[i].x), py(points[i].y));
-  }
-  if (level > 0) ctx.stroke();
-
-  if (craft.phase === 'gone') return;
-  const x = px(craft.x);
-  const y = py(craft.y);
-  if (craft.phase === 'thrust') {
-    // the plume points away from the thrust: backwards while raising, forwards while lowering
-    const speed = Math.hypot(craft.vx, craft.vy);
-    const sign = craft.raise ? -1 : 1;
-    const dx = (sign * craft.vx) / speed;
-    const dy = (-sign * craft.vy) / speed;
-    // three short pieces, each fainter than the last (a gradient to transparent can darken on the way)
-    ctx.save();
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'butt';
-    for (let k = 0; k < 3; k += 1) {
-      ctx.globalAlpha = Math.min(1, colors.alpha * 1.4 * (1 - k / 3));
-      ctx.beginPath();
-      ctx.moveTo(x + dx * 4.5 * k, y + dy * 4.5 * k);
-      ctx.lineTo(x + dx * 4.5 * (k + 1), y + dy * 4.5 * (k + 1));
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  ctx.globalAlpha = Math.min(1, colors.alpha * 1.8);
-  ctx.fillStyle = colors.accent;
+// strokes the path up to the time t, ending between two kept points where t falls between them
+function stroke(ctx: CanvasRenderingContext2D, path: Path, t: number) {
+  const { px, times } = path;
   ctx.beginPath();
-  ctx.arc(x, y, 2.4, 0, 2 * Math.PI);
-  ctx.fill();
+  ctx.moveTo(px[0], px[1]);
+  for (let i = 1; i < times.length; i += 1) {
+    if (times[i] <= t) {
+      ctx.lineTo(px[2 * i], px[2 * i + 1]);
+      continue;
+    }
+    const f = (t - times[i - 1]) / (times[i] - times[i - 1]);
+    if (f > 0) ctx.lineTo(px[2 * i - 2] + f * (px[2 * i] - px[2 * i - 2]), px[2 * i - 1] + f * (px[2 * i + 1] - px[2 * i - 1]));
+    break;
+  }
+  ctx.stroke();
 }
 
-function draw(ctx: CanvasRenderingContext2D, scene: Scene, view: View, theme: Colors) {
-  const colors = { ...theme, alpha: theme.alpha * view.strength };
+function draw(ctx: CanvasRenderingContext2D, view: View, drawing: Drawing, colors: Colors, t: number) {
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.clearRect(0, 0, view.width, view.height);
-
-  ctx.globalAlpha = Math.min(1, colors.alpha * 1.5);
-  ctx.fillStyle = colors.muted;
-  ctx.beginPath();
-  ctx.arc(view.cx, view.cy, 4, 0, 2 * Math.PI);
-  ctx.fill();
-
-  ctx.lineWidth = 1.25;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = colors.accent;
-  for (const craft of scene.crafts) drawCraft(ctx, craft, view, colors);
+
+  // the flights first, each its own stroke so that where they crowd they add up, then the orbits over them
+  ctx.lineWidth = 0.75;
+  for (const path of view.paths) {
+    if (path.kind === 'orbit') continue;
+    ctx.strokeStyle = path.kind === 'stable' ? colors.stable : colors.unstable;
+    ctx.globalAlpha = colors.alpha * drawing.flight;
+    stroke(ctx, path, t);
+  }
+  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = colors.orbit;
+  ctx.globalAlpha = Math.min(1, colors.alpha * 1.4);
+  for (const path of view.paths) if (path.kind === 'orbit') stroke(ctx, path, t);
+
+  // the Earth and the Moon
+  ctx.fillStyle = colors.orbit;
+  for (const [[x, y], r] of [
+    [view.bodies[0], 3],
+    [view.bodies[1], 1.6],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+  }
   ctx.globalAlpha = 1;
 }
 
-export function startBackdrop(canvas: HTMLCanvasElement) {
+function remembered(): boolean {
+  try {
+    return sessionStorage.getItem(TRACED) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function remember() {
+  try {
+    sessionStorage.setItem(TRACED, '1');
+  } catch {
+    // storage may be blocked; the next page then traces again
+  }
+}
+
+export function startBackdrop(canvas: HTMLCanvasElement, name: Name = 'tubes') {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const drawing = DRAWINGS[name];
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  let view = measure(canvas);
+  const traced = remembered() || reduced.matches;
+  let lines: Line[] = [];
+  let view: View | null = null;
   let colors = readColors();
-  // a still frame is the same for every visit, the animation starts somewhere new each time
-  const scene = createScene(view.width < 640 ? 2 : 3, reduced.matches ? seeded(3) : Math.random);
+  // the clock of the trace in seconds, Infinity once it is complete
+  let clock = traced ? Infinity : 0;
   let frame = 0;
-  let last = 0;
+
+  const time = () => (view ? view.end * ease(Math.min(1, clock / TRACE)) : 0);
+  const render = () => view && draw(ctx, view, drawing, colors, clock === Infinity ? Infinity : time());
 
   const resize = () => {
-    view = measure(canvas);
+    if (!lines.length) return;
+    view = measure(canvas, drawing, lines);
     canvas.width = Math.round(view.width * view.dpr);
     canvas.height = Math.round(view.height * view.dpr);
-    draw(ctx, scene, view, colors);
+    render();
   };
 
+  let last = 0;
   const tick = (now: number) => {
-    // a long gap (a background tab, a slow frame) moves the scene on by at most a tenth of a second
-    const dt = Math.min(0.1, (now - last) / 1000);
+    clock += Math.min(0.1, (now - last) / 1000);
     last = now;
-    advanceScene(scene, dt * SPEED);
-    draw(ctx, scene, view, colors);
-    frame = requestAnimationFrame(tick);
+    if (clock >= TRACE) clock = Infinity;
+    render();
+    frame = clock === Infinity ? 0 : requestAnimationFrame(tick);
   };
 
-  const stop = () => {
+  const play = () => {
     cancelAnimationFrame(frame);
     frame = 0;
-  };
-
-  const start = () => {
-    stop();
-    if (reduced.matches || document.hidden) {
-      draw(ctx, scene, view, colors);
-      return;
-    }
+    if (clock === Infinity || document.hidden || !view) return;
     last = performance.now();
     frame = requestAnimationFrame(tick);
   };
 
-  const recolor = () => {
-    colors = readColors();
-    draw(ctx, scene, view, colors);
+  const start = () => {
+    lines = drawing.lines();
+    resize();
+    if (!traced) remember();
+    play();
   };
 
   new ResizeObserver(resize).observe(canvas);
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  document.addEventListener('visibilitychange', play);
+  const recolor = () => {
+    colors = readColors();
+    render();
+  };
   document.addEventListener('themechange', recolor);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-  reduced.addEventListener('change', start);
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) clock = Infinity;
+    render();
+  });
 
-  resize();
-  start();
+  // the drawing takes some tens of milliseconds to compute, after the page has painted
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 600 });
+  else setTimeout(start, 50);
+}
+
+// fast at first, slow toward the end, as the flights run out
+function ease(x: number): number {
+  return 1 - (1 - x) ** 3;
 }

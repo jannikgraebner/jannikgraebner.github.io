@@ -14,8 +14,13 @@
   --color-accent: #2747c4;
   --color-accent-soft: rgb(39 71 196 / 0.09);
   --color-award: #8a5a00;
-  /* the strength of the spiral backdrop, see src/lib/backdrop.ts */
+  /* the invariant manifolds behind the page (src/lib/backdrop.ts): the orbits, the flights on their stable
+     and unstable manifolds, and the strength of the whole drawing */
+  --manifold-orbit: #1a1c21;
+  --manifold-stable: #2747c4;
+  --manifold-unstable: #b4541f;
   --backdrop-alpha: 0.34;
+  --backdrop-under: 0.3;
 
   --font-sans: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
@@ -43,6 +48,9 @@
   --color-accent: #8ea4ff;
   --color-accent-soft: rgb(142 164 255 / 0.12);
   --color-award: #e3b55b;
+  --manifold-orbit: #e8e9ed;
+  --manifold-stable: #8ea4ff;
+  --manifold-unstable: #f0a46b;
   --backdrop-alpha: 0.45;
 }
 
@@ -59,6 +67,9 @@
     --color-accent: #8ea4ff;
     --color-accent-soft: rgb(142 164 255 / 0.12);
     --color-award: #e3b55b;
+    --manifold-orbit: #e8e9ed;
+    --manifold-stable: #8ea4ff;
+    --manifold-unstable: #f0a46b;
     --backdrop-alpha: 0.45;
   }
 }
@@ -323,9 +334,12 @@ h3 {
   }
 }
 
-/* the low-thrust spirals behind the page, drawn by src/lib/backdrop.ts. the canvas is as tall as the
-   large viewport, which stays put while a phone's browser hides or shows its toolbar */
+/* the invariant manifolds behind the page, drawn by src/lib/backdrop.ts. the canvas is as tall as the
+   large viewport, which stays put while a phone's browser hides or shows its toolbar. behind the text
+   column the drawing is held down to --backdrop-under of its strength, so that the text reads over it */
 .backdrop {
+  --column: calc(var(--measure) / 2 + var(--pad-x));
+  --under: rgb(0 0 0 / var(--backdrop-under));
   position: fixed;
   top: 0;
   left: 0;
@@ -334,6 +348,13 @@ h3 {
   height: 100vh;
   height: 100lvh;
   pointer-events: none;
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(50% - var(--column) - 5rem),
+    var(--under) calc(50% - var(--column) + 0.5rem),
+    var(--under) calc(50% + var(--column) - 0.5rem),
+    #000 calc(50% + var(--column) + 5rem)
+  );
 }
 
 .site-footer {

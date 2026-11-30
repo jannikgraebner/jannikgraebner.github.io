@@ -41,13 +41,18 @@ npm test
   unless `description` is set here.
 - `src/assets/portrait.jpg`: optional. If the file exists, the home page shows it (`.png`/`.webp` work too).
 - `src/styles/global.css`: the one stylesheet, colour tokens at the top (light and dark, plus
-  `--backdrop-alpha`, the strength of the background animation).
+  the `--manifold-*` colours and `--backdrop-alpha`, the strength of the background drawing).
 - `src/lib/theme.ts`: the light/dark button. The site follows the system until a visitor picks one;
   the choice is kept in `localStorage`, and the head script in `src/layouts/Base.astro` applies it
   before the first paint.
-- `src/lib/spirals.ts` and `src/lib/backdrop.ts`: the background, low-thrust spirals about a central
-  body (two-body dynamics with a small tangential thrust, tested in `spirals.test.mjs`). Visitors who
-  prefer reduced motion get a still frame; the drawing pauses in background tabs.
+- `src/lib/manifolds/` and `src/lib/backdrop.ts`: the background, invariant manifolds of the Earth–Moon
+  system computed in the browser (planar CR3BP, tested in `manifolds.test.mjs`). The default is the
+  `wideRibbon` of the group's [slides template](https://github.com/beeson-group/slides): the unstable tube of
+  an L1 Lyapunov orbit toward the Earth with its stable mirror, after Amlan Sinha's figures. It frames the
+  text column, with the L1 orbit in the right margin, and is held down behind the text by a CSS mask
+  (`--backdrop-under`). The template's `tubes` (L1 and L2) are the other drawing; in `npm run dev`, add
+  `?backdrop=tubes` to a URL to see them. The drawing is traced once per visit (sessionStorage) and still
+  after that; visitors who prefer reduced motion see it still.
 - `src/components/Mark.astro` and `public/favicon.svg`: the spiral mark.
 - The site spells the name "Gräbner" (`src/data/site.ts`), also in the author lists of the
   publications; the bib, CV, and paper bylines keep "Graebner", which the page metadata lists as the

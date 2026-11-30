@@ -1,6 +1,6 @@
 ---
-// the canvas behind the page on which low-thrust spirals are drawn, by startBackdrop in
-// src/lib/backdrop.ts with the dynamics of src/lib/spirals.ts
+// the canvas behind the page on which invariant manifolds of the Earth-Moon system are drawn, by
+// startBackdrop in src/lib/backdrop.ts with the dynamics of src/lib/manifolds/
 ---
 
 <canvas class="backdrop" aria-hidden="true"></canvas>
@@ -9,5 +9,6 @@
   import { startBackdrop } from '../lib/backdrop';
 
   const canvas = document.querySelector<HTMLCanvasElement>('canvas.backdrop');
-  if (canvas) startBackdrop(canvas);
+  const name = import.meta.env.DEV ? new URLSearchParams(location.search).get('backdrop') : null;
+  if (canvas) startBackdrop(canvas, name === 'tubes' ? 'tubes' : 'ribbon');
 </script>
