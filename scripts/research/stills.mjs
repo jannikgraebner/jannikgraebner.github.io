@@ -26,8 +26,7 @@ const wanted = ids.length ? ids : Object.keys(stills);
 // runs in the page: puts a viewer of the still's size over its top left corner, showing the still's scene at its
 // moment on a page of the given theme, and returns the page's background there
 async function show({ id, theme, at, width, height }) {
-  const { stills, stillScene } = await import('/src/lib/tycho/stills.ts');
-  const { tokensOf } = await import('/src/lib/tycho/scenes.ts');
+  const { stills, stillScene, stillTokens } = await import('/src/lib/tycho/stills.ts');
   const { sitePalette } = await import('/src/lib/tycho/palette.ts');
   const { withBodyPictures } = await import('/src/lib/tycho/bodies.ts');
   if (!customElements.get('tycho-viewer')) {
@@ -60,7 +59,7 @@ async function show({ id, theme, at, width, height }) {
   // the viewer is otherwise at least 240 px high
   viewer.style.minHeight = '0';
   box.append(viewer);
-  const palette = sitePalette(box, tokensOf(id));
+  const palette = sitePalette(box, stillTokens(id));
   const data = await withBodyPictures(new Uint8Array(bytes), source, stills[id].bodies ?? {});
   await viewer.load(stillScene(id, source, theme, palette), data);
   // only the panel: no title, panel header, statistics, or playback bar

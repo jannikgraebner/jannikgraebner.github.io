@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import sharp from 'sharp';
 import { projects } from '../../data/research.ts';
-import { picture, STILL, stills, stillScene, THEMES } from './stills.ts';
+import { colorsOf, specs } from './scenes.ts';
+import { picture, STILL, stills, stillScene, stillTokens, THEMES } from './stills.ts';
 
 const scene = (id) => JSON.parse(readFileSync(new URL(`../../../public/research/${id}.tys`, import.meta.url), 'utf8'));
 const TEXTS = ['label', 'text', 'legend', 'axes'];
@@ -49,4 +50,25 @@ test('every project of the research page has its still for the light and the dar
       assert.equal(meta.height, STILL.height * STILL.density, `${file.pathname} has another height`);
     }
   }
+});
+
+test('the still of the guidance shows the two methods that arrive, the re-solve in the page\'s orange', () => {
+  const still = stills.guidance;
+  assert.deepEqual(still.variables, { pd: false, resolve: true });
+  const page = { '--color-bg': '#fbfaf7', '--color-muted': '#6e727c', '--manifold-stable': '#0e6b6f', '--color-accent': '#936149' };
+  for (const token of stillTokens('guidance')) assert.ok(page[token], `the test's page lacks ${token}`);
+  const made = JSON.parse(stillScene('guidance', scene('guidance'), 'light', page));
+  assert.equal(made.initial.variables.resolve, true);
+  assert.equal(made.initial.variables.pd, false);
+  const layers = made.views.flights.layers;
+  const line = (method) => layers.find((layer) => layer.kind === 'track' && layer.line !== false && layer.visible?.var === method);
+  assert.equal(line('resolve').color, page['--color-accent']);
+  assert.equal(line('refined').color, page['--manifold-stable']);
+  // in the figure itself, the re-solve keeps the color that tells it from the other methods
+  assert.notEqual(colorsOf('guidance', 'light', page)['#2e9e44'], page['--color-accent']);
+  assert.equal(specs.guidance.colors.light['#2e9e44'], colorsOf('guidance', 'light', page)['#2e9e44']);
+  // no star marks an arrival
+  assert.ok(layers.every((layer) => layer.marker?.shape !== 'star'));
+  // a still without colors of its own asks for those of its scene
+  assert.deepEqual(stillTokens('reverse-diffusion'), stillTokens('reverse-diffusion').filter((token) => token.startsWith('--')));
 });
