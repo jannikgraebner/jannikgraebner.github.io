@@ -10,8 +10,9 @@ export const site = {
   group: { name: 'Beeson Group', url: 'https://beeson.princeton.edu/' },
   description:
     'Jannik Gräbner, PhD candidate in Mechanical and Aerospace Engineering at Princeton University: spacecraft trajectory optimization, optimal control, and generative machine learning.',
-  // the research interests line of the CV (content/sections/interests.tex)
-  interests: ['Astrodynamics', 'Spacecraft trajectory optimization', 'Optimal control', 'Machine learning'],
+  // the research interests. the CV's line (content/sections/interests.tex) has four of them, in another order and
+  // with "spacecraft trajectory optimization"; "Spacecraft guidance" is on the site only
+  interests: ['Astrodynamics', 'Optimal control', 'Trajectory optimization', 'Spacecraft guidance', 'Machine learning'],
 };
 
 // the icons in the header (src/components/Social.astro, which has an icon for each label) and the profiles
