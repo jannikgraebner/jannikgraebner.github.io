@@ -142,6 +142,10 @@ Run it with `npm run dev` running after a scene, a still, or a color of the site
 (`CHROME=...` names another Chrome or Chromium), and commit the pictures; the test `stills.test.mjs` checks that
 every project has both.
 
+The dev server serves a picture of `src/assets` under an address that does not change with the file, and would let
+the browser keep it for a year. A small plugin in `astro.config.mjs` therefore has the browser ask again on every
+load (dev only), so a still that is drawn again shows after a normal reload.
+
 A figure is as wide as the text, without a frame: the page's background behind it fades out into the backdrop.
 It loads the runtime, its scene, and its data when it nears the view, and plays while it is in view (a visitor
 who prefers reduced motion starts it with the play button). `src/lib/tycho/scenes.ts` adapts each scene to its
