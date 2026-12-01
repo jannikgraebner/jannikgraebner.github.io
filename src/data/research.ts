@@ -13,8 +13,8 @@ export interface Project {
   label: string;
   caption: string;
   hint: string;
-  // its main papers: the journal article, not the conference paper it grew out of, and a conference paper only
-  // where it adds a method the text describes. the publications page has all of them
+  // its main papers: the journal article or the manuscript under review, not the conference papers around it.
+  // the publications page has all of them
   papers: string[];
   code?: { label: string; href: string };
 }
@@ -53,7 +53,7 @@ export const projects: Project[] = [
     caption:
       'The homotopy parameter h steps the system from Jupiter–Europa (h = 0) to Saturn–Titan (h = 1). For each step, an example transfer between the initial and the target DRO, and the time of flight and fuel use of the feasible MALA samples, with the Pareto-optimal ones.',
     hint: 'Move the slider above the figure to step through the homotopy.',
-    papers: ['graebner2026transfer', 'graebner2026gradient'],
+    papers: ['graebner2026transfer'],
   },
   {
     id: 'guidance',
