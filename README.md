@@ -59,10 +59,13 @@ npm test
   ```
 
 - `src/styles/global.css`: the one stylesheet, colour tokens at the top (light and dark, plus
-  the `--manifold-*` colours and `--backdrop-alpha`, the strength of the background drawing). Teal
-  (`--color-accent`) is for links and controls; orange (`--color-highlight`, the same orange as the backdrop's
-  unstable manifolds) marks small things: the bars under titles and headings, dots and bullets, labels, the
-  current menu item, the award line, and the play bars of the figures.
+  the `--manifold-*` colours and `--backdrop-alpha`, the strength of the background drawing). A soft
+  orange (`--color-accent`, a deeper one on the light page and a brighter one on the dark page, also the
+  backdrop's unstable manifolds) is for links and controls; one teal (`--color-highlight`, the same on both
+  pages, also the circle behind the portrait and the backdrop's stable manifolds) marks small things: the bars
+  under titles and headings, dots and bullets, labels, the current menu item, the award line, and the play bars
+  of the figures. That teal is too dark to read as text on the dark page, so the text of the small labels
+  (counts, the tag, the award line, "Papers") uses `--color-highlight-text`, a brighter teal there.
 - `src/lib/theme.ts`: the light/dark button. The site follows the system until a visitor picks one;
   the choice is kept in `localStorage`, and the head script in `src/layouts/Base.astro` applies it
   before the first paint.
@@ -144,7 +147,7 @@ its texts too, but not below 10 px; it moves legends that would then collide (`w
 below 640 px it stacks the panels (the guidance scene keeps only its trajectory); it gives bodies fixed sizes
 where a scene asks for it (the reverse diffusion, whose Moon would otherwise shrink to a gray dot); and it swaps
 colors that do not read on the dark page. `src/lib/tycho/figure.ts` hides the viewer's title and panel headers,
-draws the playback bar and sliders in the site's orange highlight, lets a vertical swipe or the mouse wheel scroll the page
+draws the playback bar and sliders in the site's teal highlight, lets a vertical swipe or the mouse wheel scroll the page
 over a figure (a sideways drag still turns or pans the view, and a pinch or Ctrl or Cmd with the wheel zooms it),
 and loads the scene again when the theme or the width changes enough. A new scene needs an entry in `specs`
 there, its source in the export script, and a project in `src/data/research.ts`.

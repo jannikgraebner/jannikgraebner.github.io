@@ -1,10 +1,13 @@
-/* tokens: a light page with a dark counterpart, ink text, a teal accent for links and controls, and an
-   orange highlight for small marks (the bars under titles and headings, dots, labels, the current menu item,
-   the award line, the play bars of the figures) that is also the orange of the backdrop. both colours read as
-   text on their page (at least 4.5:1). the page follows the system's scheme until the visitor picks one with
-   the button in the header, which sets data-theme on <html> (see the head script in src/layouts/Base.astro).
-   the dark values stand twice below, once for the choice and once for the system, since CSS cannot share them
-   between the two selectors */
+/* tokens: a light page with a dark counterpart, ink text, a soft orange accent for links and controls, and a
+   teal highlight for small marks (the bars under titles and headings, dots, labels, the current menu item,
+   the award line, the play bars of the figures) that is also the circle behind the portrait. the orange has a
+   deeper version for the light page and a brighter one for the dark page, so links read as text on either (at
+   least 4.5:1). the teal is one colour on both pages: 6.0:1 on the light page and 3.0:1 on the dark one, which
+   is enough for marks but not for text, so the small labels in it (counts, the tag, the award line, "Papers")
+   have a brighter teal on the dark page (--color-highlight-text, 9.0:1). the page follows the system's scheme
+   until the visitor picks one with the button in the header, which sets data-theme on <html> (see the head
+   script in src/layouts/Base.astro). the dark values stand twice below, once for the choice and once for the
+   system, since CSS cannot share them between the two selectors */
 :root {
   color-scheme: light;
 
@@ -14,16 +17,20 @@
   --color-text: #1a1c21;
   --color-subtle: #4a4e57;
   --color-muted: #6e727c;
-  --color-accent: #0e6b6f;
-  --color-accent-soft: rgb(14 107 111 / 0.09);
-  --color-highlight: #aa5c35;
-  /* the circle behind the portrait, the deep orange on either page */
-  --portrait-circle: #aa5c35;
+  --color-accent: #936149;
+  --color-accent-soft: rgb(147 97 73 / 0.09);
+  --color-highlight: #0e6b6f;
+  /* the highlight as text, for the small labels (counts, the tag, the award line, "Papers"): the teal itself
+     on the light page, a brighter teal on the dark page, where the teal is too dark to read as text */
+  --color-highlight-text: var(--color-highlight);
+  /* the circle behind the portrait, the teal of the highlight on either page */
+  --portrait-circle: #0e6b6f;
   /* the invariant manifolds behind the page (src/lib/backdrop.ts): the orbits, the flights on their stable
-     and unstable manifolds, and the strength of the whole drawing */
+     manifolds (the teal, on either page) and their unstable ones (the orange of the page), and the strength of
+     the whole drawing */
   --manifold-orbit: #1a1c21;
   --manifold-stable: #0e6b6f;
-  --manifold-unstable: #aa5c35;
+  --manifold-unstable: #936149;
   --backdrop-alpha: 0.34;
   --backdrop-under: 0.3;
 
@@ -50,12 +57,11 @@
   --color-text: #e8e9ed;
   --color-subtle: #b4b8c1;
   --color-muted: #8d929c;
-  --color-accent: #5fc4c0;
-  --color-accent-soft: rgb(95 196 192 / 0.12);
-  --color-highlight: #e7a87b;
+  --color-accent: #dcac8b;
+  --color-accent-soft: rgb(220 172 139 / 0.12);
+  --color-highlight-text: #5fc4c0;
   --manifold-orbit: #e8e9ed;
-  --manifold-stable: #5fc4c0;
-  --manifold-unstable: #e7a87b;
+  --manifold-unstable: #dcac8b;
   --backdrop-alpha: 0.45;
 }
 
@@ -69,12 +75,11 @@
     --color-text: #e8e9ed;
     --color-subtle: #b4b8c1;
     --color-muted: #8d929c;
-    --color-accent: #5fc4c0;
-    --color-accent-soft: rgb(95 196 192 / 0.12);
-    --color-highlight: #e7a87b;
+    --color-accent: #dcac8b;
+    --color-accent-soft: rgb(220 172 139 / 0.12);
+    --color-highlight-text: #5fc4c0;
     --manifold-orbit: #e8e9ed;
-    --manifold-stable: #5fc4c0;
-    --manifold-unstable: #e7a87b;
+    --manifold-unstable: #dcac8b;
     --backdrop-alpha: 0.45;
   }
 }
@@ -499,7 +504,7 @@ h3 {
 }
 
 .section-head .count {
-  color: var(--color-highlight);
+  color: var(--color-highlight-text);
 }
 
 .tag {
@@ -511,7 +516,7 @@ h3 {
   font-size: var(--fs-0);
   font-style: normal;
   line-height: 1.6;
-  color: var(--color-highlight);
+  color: var(--color-highlight-text);
   white-space: nowrap;
   vertical-align: 0.1em;
 }
@@ -783,7 +788,7 @@ h3 {
 }
 
 .pub-award {
-  color: var(--color-highlight);
+  color: var(--color-highlight-text);
   font-weight: 600;
 }
 
@@ -999,7 +1004,7 @@ h3 {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-highlight);
+  color: var(--color-highlight-text);
 }
 
 .project-papers ul {
