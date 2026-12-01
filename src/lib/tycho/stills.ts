@@ -20,6 +20,8 @@ export interface Still {
   scale: number;
   // the diameters in CSS px of these bodies, in place of their scaled sizes (whole numbers, as in ./scenes.ts)
   bodies?: Record<string, number>;
+  // track sets whose layers are left out, e.g. the frame of a panel the still does not show
+  without?: string[];
   // the part of the view's plane that is shown, in the view's units, in place of the view's own window
   window?: { width: number; center: [number, number] };
   // the blank around the drawing, as fractions of the picture
@@ -39,8 +41,14 @@ export const stills: Record<SceneId, Still> = {
   },
   // the example transfer halfway from Jupiter-Europa to Saturn-Titan, centered on the moon
   homotopy: { panel: 'left', variables: { h: 0.5 }, scale: 0.6, window: { width: 0.39, center: [0, 0] } },
-  // the recovery after the spacecraft has arrived
-  guidance: { panel: 'trajectory', at: 23.6, scale: 0.42, window: { width: 1.52, center: [0.3, -0.03] } },
+  // the flights of the two methods the scene starts with, once the network with refinement has arrived
+  guidance: {
+    panel: 'flights',
+    at: 21,
+    scale: 0.42,
+    bodies: { earth: 10, moon: 5 },
+    window: { width: 1.82, center: [0.34, -0.03] },
+  },
 };
 
 const TEXTS = new Set(['label', 'text', 'legend', 'axes']);
@@ -57,7 +65,7 @@ export function stillScene(id: SceneId, source: Scene, theme: Theme, palette: Pa
   scene.initial.variables = { ...scene.initial.variables, ...still.variables };
   scene.overlays = [];
   const view = scene.views[panel.view];
-  view.layers = view.layers.filter((layer: Scene) => !TEXTS.has(layer.kind));
+  view.layers = view.layers.filter((layer: Scene) => !TEXTS.has(layer.kind) && !still.without?.includes(layer.sets?.set));
   view.margin = { ...MARGIN, ...still.margin };
   if (still.window) view.camera = { kind: 'plane', keys: [{ at: 0, ...still.window }] };
   resize(scene, still.scale, 0.4 + 0.6 * still.scale);

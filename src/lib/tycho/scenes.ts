@@ -7,6 +7,7 @@
 // scene's foreground and background (its `theme` attribute)
 
 import { readable } from './colors.ts';
+import { LEFT_OUT } from './guidance.ts';
 
 export type SceneId = 'reverse-diffusion' | 'homotopy' | 'guidance';
 export type Variant = 'wide' | 'narrow';
@@ -36,6 +37,9 @@ export interface SceneSpec {
   reference: Record<Variant, number>;
   // the scene's inputs, e.g. a slider, are shown in a row over the panels
   inputs?: boolean;
+  // how the page presents the scene's one slider (./slider.ts): the names of its two ends, shown beside it in place of
+  // its label, and the seconds of the one pass through its steps when the figure comes into view
+  slider?: { ends: [string, string]; sweep: number };
   // changes to the scene at any width, made before those of the variant (and in the scene's still, ./stills.ts)
   tune?(scene: Scene): void;
   wide?(scene: Scene): void;
@@ -47,6 +51,10 @@ export interface SceneSpec {
   tokens?: Record<string, string>;
   // colors of the scene that are swapped for another on the light or the dark page
   colors?: Partial<Record<Theme, Record<string, string>>>;
+  // the share of the stage's height, from its bottom, that the page's own parts cover (the viewer draws nothing there)
+  strip?: Record<Variant, number>;
+  // colors of the scene that the page draws with too: the figure gives each to its box as --scene-<name>, as swapped
+  swatches?: Record<string, string>;
 }
 
 const MIN_SCALE = 0.5;
@@ -61,6 +69,14 @@ const SPIRAL = { opacity: 0.5, width: 0.8 };
 // the one color of the figures that the site does not have: a soft red, for what stands out or goes wrong
 const RED = { light: '#c4473a', dark: '#e8705f' };
 
+// the widths of the guidance scene's lines as a fraction of the slide's
+const LIGHTER = 0.8;
+// the guidance scene: what its flights span in DU of the rotating frame (the nominal plan from the initial orbit to
+// the L2 halo orbit, and every method's flight), and the share of a wide stage's width that the page's fuel takes
+// beside them (GuidanceStrip.astro has the same share)
+const FLIGHTS: Box = { x: [-0.54, 1.22], y: [-0.46, 0.41] };
+export const BESIDE = 0.27;
+
 // the part of the synodic frame that the reverse diffusion shows: the manifold, the Moon, and nine in ten of the
 // trajectories fit into it (the scene's own window holds every trajectory, and leaves the drawing small). its width in
 // the frame's units (the distance from the Earth to the Moon) is larger where the panel is wider than high, on a phone
@@ -71,6 +87,17 @@ const QUIET = '#7f8490';
 
 // the titles of the panels are smaller than the scene's and in the muted gray, so that they read as labels
 const TITLE_SIZE = 0.86;
+
+// the homotopy's transfer in the units of its rotating frame, around the moon at the origin: the initial DRO, the
+// largest of its orbits, at the step where it is largest (h = 0), with a little room. stacked, the transfer's panel
+// takes SPLIT of the stage's height
+const ORBITS: Box = { x: [-0.082, 0.082], y: [-0.152, 0.152] };
+const SPLIT = 0.48;
+// beside the plot, the orbits stand a little right of the middle of their panel, which has the step and the number of
+// revolutions at its top left
+const ORBITS_AND_TEXTS: Box = { x: [-0.125, ORBITS.x[1]], y: ORBITS.y };
+// where the title of the fuel axis starts, in px of the slide left of the axis: over the first digit of its numbers
+const FUEL_TITLE_START = -42;
 
 // a label of the synodic frame: its text, the point it is at (in the frame's units), its place next to the point (the
 // offset in px of the stage), the color of the scene it takes (the foreground's if none), and the seconds on the
@@ -185,9 +212,55 @@ export const specs: Record<SceneId, SceneSpec> = {
   // the homotopy from Jupiter-Europa to Saturn-Titan: a transfer of the step on the left, the MALA samples of the
   // step in time of flight and fuel on the right, and the slider of the homotopy parameter h over them
   homotopy: {
-    ratio: { wide: 0.4, narrow: 1.62 },
+    // higher than the slide (0.4), so that the transfer, which is higher than wide, is drawn larger
+    ratio: { wide: 0.48, narrow: 1.62 },
     reference: { wide: 1240, narrow: 600 },
     inputs: true,
+    // "Homotopy parameter h" says little by itself: the slider goes from one system to the other
+    slider: { ends: ['Jupiter–Europa', 'Saturn–Titan'], sweep: 6.5 },
+    // the lines take the site's colors, as in the other figures: the orbit the transfer reaches is the page's orange
+    // (as the target orbits there), the one it leaves the teal, and the feasible samples the muted gray
+    tokens: {
+      '#c07a3a': '--manifold-stable',
+      '#5468ff': '--manifold-unstable',
+      '#9a9a9a': '--color-muted',
+      [QUIET]: '--color-muted',
+    },
+    // the example whose transfer is shown is the soft red, as the sample of the reverse diffusion. the Pareto-optimal
+    // samples take the scene's foreground, which the viewer draws in the page's ink, as it does the transfer
+    colors: {
+      light: { '#ec8714': RED.light, '#6a6aff': '#ffffff' },
+      dark: { '#ec8714': RED.dark, '#6a6aff': '#ffffff' },
+    },
+    tune(scene) {
+      const [transferTitle, samplesTitle, transferLegend, samplesLegend] = scene.overlays;
+      // the text above the figure says that MALA drew the samples; the panel shows the feasible ones
+      samplesTitle.text = 'Feasible samples at this step';
+      for (const title of [transferTitle, samplesTitle]) {
+        title.size *= TITLE_SIZE;
+        title.color = QUIET;
+      }
+      // the transfer is the one solid line, under a title that names it; and the two points sit on the orbits that
+      // the legend names
+      transferLegend.entries = transferLegend.entries.filter((entry: Scene) => entry.label !== 'Transfer');
+      for (const entry of transferLegend.entries) entry.label = entry.label.replace(/, (departure|arrival)$/, '');
+      // one word for what the left panel shows
+      for (const entry of samplesLegend.entries) {
+        if (entry.label === 'Example trajectory') entry.label = 'Example transfer';
+      }
+      // the axes in words, as the caption has them. the fuel's title starts over the numbers of its axis, since it
+      // is too long to be centered on the axis without leaving the panel
+      for (const layer of scene.views.objectives.layers) {
+        if (layer.kind !== 'label') continue;
+        const [first] = [layer.text].flat();
+        if (first === '\u{1d70f}') layer.text = ['Time of flight ', ...layer.text];
+        else if (typeof first === 'string' && first.startsWith('\u0394')) {
+          layer.text = `Fuel use ${layer.text}`;
+          layer.align = 'start';
+          layer.offset = [FUEL_TITLE_START, layer.offset[1]];
+        }
+      }
+    },
     // stacked, the legend of the samples would reach up into the ticks of the time of flight at the width of the text;
     // in a row under the axis title (raised a little for it) it starts further left to fit down to NARROW px
     wide(scene) {
@@ -195,53 +268,108 @@ export const specs: Record<SceneId, SceneSpec> = {
       samplesLegend.columns = 3;
       samplesLegend.column_spacing = 1;
       samplesLegend.at = [0.35, samplesLegend.at[1]];
-      scene.views.objectives.margin = { ...scene.views.objectives.margin, bottom: 0.25 };
+      const { transfer, objectives } = scene.views;
+      // the stage is higher than the slide's: the plot keeps the room in px over and under it, and gains the rest
+      objectives.margin = { ...objectives.margin, top: 0.08, bottom: 0.21 };
+      // the scene's window is as wide as the slide's panel was. the orbits now fill the height between the title and
+      // the legend instead
+      const margin = { top: 0.09, bottom: 0.15, left: 0.02, right: 0.02 };
+      transfer.margin = margin;
+      aim(transfer, ORBITS_AND_TEXTS, aspectOf(scene.initial.layout.ratio, specs.homotopy.ratio.wide, margin));
     },
     narrow(scene) {
-      scene.initial.layout = column('left', 'right', 0.48);
+      scene.initial.layout = column('left', 'right', SPLIT);
       const [transferTitle, samplesTitle, transferLegend, samplesLegend] = scene.overlays;
       transferTitle.at = [0.5, 0.02];
       samplesTitle.at = [0.5, 0.5];
       transferLegend.at = [0.02, 0.47];
       samplesLegend.at = [0.02, 0.985];
-      scene.views.transfer.margin = { top: 0.06, bottom: 0.2 };
+      // the scene's window is as wide as the slide's panel was, and a phone's panel is flatter: the orbits ran under
+      // the title and the legend. the window now holds them between the two at any width
+      const margin = { top: 0.1, bottom: 0.17, left: 0.02, right: 0.02 };
+      scene.views.transfer.margin = margin;
+      aim(scene.views.transfer, ORBITS, aspectOf(1, specs.homotopy.ratio.narrow * SPLIT, margin));
       scene.views.objectives.margin = { left: 0.16, right: 0.04, top: 0.14, bottom: 0.36 };
     },
   },
-  // the recovery of sample 0663 (Auto_GNC, written by scripts/tycho/ at 1280 x 720 px): the trajectory on the left,
-  // the costates of the network's queries on the right. a phone shows the trajectory alone
+  // the deck's slide "Comparison to Baselines: at an early stage, L2" (Auto_GNC's scene a13, on a slide of 1280 x 720
+  // px): one Hard engine outage on the transfer to the L2 halo orbit, flown from the end of the outage by several
+  // guidance methods, each shown or hidden by a toggle. the page shows the flights alone, without the slide's plot of
+  // the distance to the target orbit, its legend, and its clock, and without the network that is not refined. the
+  // rest of the figure is the page's own: the tick boxes for the toggles and the legend
+  // (src/components/GuidanceLegend.astro), and, over the parts of the stage that the scene leaves empty
+  // (src/components/GuidanceStrip.astro), the fuel that the arriving methods add, the network, and the switching
+  // function
   guidance: {
-    ratio: { wide: 720 / 1280, narrow: 1.08 },
-    // its legends and labels are packed tightly around the five panels, hence it keeps the proportions of its stage
-    reference: { wide: 1280, narrow: 560 },
-    // at the width of the text, the legend of the costates would run past the right edge; it starts further left,
-    // where the legend of the trajectory has ended, with its columns closer
-    wide(scene) {
-      const costates = scene.overlays[1];
-      costates.at = [0.6, costates.at[1]];
-      costates.column_spacing = 0.6;
+    ratio: { wide: 0.605, narrow: 1.46 },
+    reference: { wide: 1280, narrow: 620 },
+    strip: { wide: 0.39, narrow: 0.64 },
+    bodies: { earth: 16, moon: 8 },
+    // what sets the scene takes the page's muted gray (the initial orbit, the nominal plan, the outage coast, the
+    // libration points), and the flight of the guidance network the page's teal
+    tokens: {
+      '#ff7f0e': '--color-muted',
+      '#a6a6a6': '--color-muted',
+      '#737373': '--color-muted',
+      '#333333': '--color-muted',
+      '#2f86e0': '--manifold-stable',
     },
-    narrow(scene) {
-      scene.initial.layout = { kind: 'panel', id: 'trajectory' };
-      scene.initial.panels = { trajectory: scene.initial.panels.trajectory };
-      const [legend, , status] = scene.overlays;
-      legend.at = [0.02, 0.012];
-      legend.columns = 2;
-      status.at = [0.02, 0.24];
-      scene.overlays = [legend, status];
-      scene.views.trajectory.margin = { top: 0.29 };
-      // the clock's reading moves from the top right corner, where the legend now is, to the bottom right
-      for (const layer of scene.views.trajectory.layers) {
-        if (layer.kind === 'label' && layer.at?.screen) {
-          layer.at = { screen: [0.98, 0.97] };
-          layer.baseline = 'bottom';
-        }
+    // the target orbit is drawn in the foreground's color, as the orbits behind the page are. the three baselines
+    // have colors the site lacks: a violet, a brick red, and a gold, chosen per page with the teal so that all four
+    // are apart for readers with and without a color vision deficiency (the dataviz validator, all pairs: light
+    // #0e6b6f with these, dark #37898d with these)
+    colors: {
+      light: { '#add8e6': '#000000', '#8d5fd3': '#9372c8', '#a5673f': '#973023', '#2e9e44': '#bb881a' },
+      dark: { '#add8e6': '#000000', '#8d5fd3': '#9f7ed6', '#a5673f': '#b1483a', '#2e9e44': '#b18d2a' },
+    },
+    swatches: { refined: '#2f86e0', pd: '#8d5fd3', lqr: '#a5673f', resolve: '#2e9e44', quiet: '#a6a6a6' },
+    tune(scene) {
+      const { flights } = scene.views;
+      scene.overlays = [];
+      scene.initial.layout = { kind: 'panel', id: 'flights' };
+      scene.initial.panels = { flights: scene.initial.panels.flights };
+      scene.views = { flights };
+      // the methods the page leaves out go with their toggles
+      const shown = (variable: string | undefined) => variable === undefined || !LEFT_OUT.includes(variable);
+      scene.controls = scene.controls.filter((control: Scene) => shown(control.variable));
+      for (const variable of LEFT_OUT) delete scene.variables[variable];
+      flights.layers = flights.layers.filter((layer: Scene) => shown(layer.visible?.var));
+      for (const layer of flights.layers) {
+        // on a slide the lines are heavy; in a figure of the page's width they are a little lighter
+        if (layer.kind === 'track' && typeof layer.width === 'number') layer.width *= LIGHTER;
       }
     },
-    // the scene was made for a white page: its dark blue and dark gray texts are lightened on the dark page
-    colors: { dark: { '#1f4e79': '#86b6e8', '#333333': '#c4c4c4' } },
+    wide(scene) {
+      const { strip, ratio } = specs.guidance;
+      const { flights } = scene.views;
+      // the page's fuel is at the right of the flights, its strip under them
+      flights.margin = { top: 0.02, bottom: strip!.wide + 0.02, left: 0.01, right: BESIDE + 0.02 };
+      aim(flights, FLIGHTS, aspectOf(1, ratio.wide, flights.margin));
+    },
+    narrow(scene) {
+      const { strip, ratio } = specs.guidance;
+      const { flights } = scene.views;
+      flights.margin = { top: 0.02, bottom: strip!.narrow + 0.01, left: 0.01, right: 0.01 };
+      aim(flights, FLIGHTS, aspectOf(1, ratio.narrow, flights.margin));
+    },
   },
 };
+
+type Box = { x: [number, number]; y: [number, number] };
+type Margin = { top: number; bottom: number; left: number; right: number };
+
+// the width over the height of what a view draws in: a panel that takes `share` of the stage's width, in a stage
+// `ratio` times as high as wide, within the view's margins
+function aspectOf(share: number, ratio: number, margin: Margin): number {
+  return (share * (1 - margin.left - margin.right)) / (ratio * (1 - margin.top - margin.bottom));
+}
+
+// points a view's plane camera at a box of the view's frame: the smallest window of the given aspect that holds it
+function aim(view: Scene, box: Box, aspect: number): void {
+  const [width, height] = [box.x[1] - box.x[0], box.y[1] - box.y[0]];
+  const window = { width: Math.max(width, height * aspect), center: [(box.x[0] + box.x[1]) / 2, (box.y[0] + box.y[1]) / 2] };
+  view.camera = { kind: 'plane', keys: [{ at: 0, ...window }] };
+}
 
 export function variantOf(width: number): Variant {
   return width < NARROW ? 'narrow' : 'wide';

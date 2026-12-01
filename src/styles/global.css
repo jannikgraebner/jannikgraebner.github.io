@@ -833,7 +833,7 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
-/* research page: a project's text, its TyCHO scene with a caption, and its papers */
+/* research page: a project's text, its TyCHO scene with a line on how to work it, and its papers */
 .research-credit {
   margin-top: 0.75rem;
   font-size: var(--fs-1);
@@ -952,7 +952,7 @@ h3 {
   --tycho-background: var(--color-bg);
   --tycho-foreground: var(--color-text);
   --tycho-grid: var(--color-line);
-  /* the texts of a figure are in the sans of its caption and of the page's labels, not the serif of the prose */
+  /* the texts of a figure are in the sans of the line under it and of the page's labels, not the serif of the prose */
   --tycho-font: var(--font-sans);
 }
 
@@ -976,10 +976,6 @@ h3 {
   margin: 0.75rem auto 0;
   font-size: var(--fs-1);
   color: var(--color-subtle);
-}
-
-.tycho-figure figcaption p + p {
-  margin-top: 0.4rem;
 }
 
 .tycho-hint {

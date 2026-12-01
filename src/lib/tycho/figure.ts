@@ -7,7 +7,8 @@
 import { currentTheme } from '../theme';
 import { drawRatio, withBodyPictures } from './bodies';
 import { sitePalette } from './palette';
-import { adapt, scaleOf, specs, tokensOf, variantOf, type Scene, type SceneId, type Theme, type Variant } from './scenes';
+import { adapt, colorsOf, scaleOf, specs, tokensOf, variantOf, type Scene, type SceneId, type Theme, type Variant } from './scenes';
+import { nameEnds, sliderCss, sweepOnce } from './slider';
 
 const RUNTIME = '/vendor/tycho/tycho.js';
 
@@ -32,7 +33,7 @@ function loadRuntime(): Promise<void> {
 }
 
 // what the site leaves out of the viewer's own page: the scene's title and the panel headers (the figure has its own
-// heading and caption), and the gutter's color, which the viewer draws over the scene's texts. a scene with inputs
+// heading and text), and the gutter's color, which the viewer draws over the scene's texts. a scene with inputs
 // keeps them, in a row over the panels. the playback bar and the sliders lose their box and take the site's
 // highlight and line colors (global.css, which reach the viewer's shadow root by inheritance); the focus ring and the
 // gutters keep the accent.
@@ -64,7 +65,7 @@ function style(viewer: Viewer) {
   if (!root) return;
   if (!sheet) {
     sheet = new CSSStyleSheet();
-    sheet.replaceSync(css);
+    sheet.replaceSync(css + sliderCss);
   }
   if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
 }
@@ -108,6 +109,10 @@ export function mountTychoFigure(box: HTMLElement) {
     const theme = currentTheme();
     viewer.setAttribute('theme', theme);
     const palette = sitePalette(box, tokensOf(id));
+    // the colors of the scene that the page's own parts of the figure draw with too (a legend, a strip)
+    const colors = colorsOf(id, theme, palette);
+    const figure = box.closest<HTMLElement>('.tycho-figure') ?? box;
+    for (const [name, color] of Object.entries(spec.swatches ?? {})) figure.style.setProperty(`--scene-${name}`, colors[color] ?? color);
     const want = { variant: variantOf(width), scale: scaleOf(id, width), theme, ratio: drawRatio(), colors: JSON.stringify(palette) };
     const recolored = shown?.colors !== want.colors || (spec.colors !== undefined && shown?.theme !== theme);
     const repictured = spec.bodies !== undefined && shown?.ratio !== want.ratio;
@@ -127,6 +132,8 @@ export function mountTychoFigure(box: HTMLElement) {
       style(viewer);
       shown = want;
       box.dataset.state = 'ready';
+      // for the page's own parts of the figure: the viewer has the scene anew, with its variables as the scene has them
+      box.dispatchEvent(new CustomEvent('tycho:load'));
     } catch (error) {
       box.dataset.state = 'error';
       console.error(error);
@@ -158,10 +165,12 @@ export function mountTychoFigure(box: HTMLElement) {
     viewer.setAttribute('lean', '');
     viewer.setAttribute('autoplay', '');
     if (spec.inputs) viewer.dataset.inputs = '';
+    if (spec.slider) nameEnds(viewer, spec.slider.ends);
     viewer.setAttribute('aria-label', box.dataset.label ?? '');
     box.append(viewer);
     style(viewer);
     await show();
+    if (spec.slider) sweepOnce(box, viewer, spec.slider.sweep);
 
     let timer = 0;
     new ResizeObserver(() => {

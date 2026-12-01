@@ -1,29 +1,40 @@
 ---
-// a TyCHO scene of the research page in a figure with its caption. the script (src/lib/tycho/figure.ts) loads the
+// a TyCHO scene of the research page in a figure, with a line under it on how to work it (what the figure shows is
+// said in the project's text, not in a caption). the script (src/lib/tycho/figure.ts) loads the
 // scene when the figure nears the view; until then, and if it fails, the box keeps the scene's height
 import type { Project } from '../data/research';
-import { specs } from '../lib/tycho/scenes';
+import { BESIDE, specs } from '../lib/tycho/scenes';
+import GuidanceLegend from './GuidanceLegend.astro';
+import GuidanceStrip from './GuidanceStrip.astro';
 
 interface Props {
   project: Project;
 }
 
 const { project } = Astro.props;
-const { ratio } = specs[project.scene];
+const { ratio, strip } = specs[project.scene];
+// the guidance figure has parts of the page's own: tick boxes and a legend over the viewer, and, over the parts of
+// its stage that the scene leaves empty, the fuel, the network, and the switching function. the scene's spec gives
+// the shares of the stage they take
+const guidance = project.scene === 'guidance';
+const sizes =
+  `--ratio-wide: ${ratio.wide}; --ratio-narrow: ${ratio.narrow}` +
+  (strip ? `; --strip-wide: ${strip.wide}; --strip-narrow: ${strip.narrow}; --beside: ${BESIDE}` : '');
 ---
 
 <figure class="tycho-figure">
+  {guidance && <GuidanceLegend />}
   <div
     class="tycho-box"
     data-scene={project.scene}
     data-label={project.label}
     data-state="idle"
-    style={`--ratio-wide: ${ratio.wide}; --ratio-narrow: ${ratio.narrow}`}>
+    style={sizes}>
     <p class="tycho-note tycho-loading">Loading the scene…</p>
     <p class="tycho-note tycho-error">The scene could not be loaded.</p>
+    {guidance && <GuidanceStrip />}
   </div>
   <figcaption>
-    <p>{project.caption}</p>
     <p class="tycho-hint">{project.hint}</p>
   </figcaption>
 </figure>

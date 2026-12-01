@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast } from './colors.ts';
+import { LEFT_OUT, methodsOf } from './guidance.ts';
 import {
   adapt,
+  BESIDE,
   BACKGROUND,
   colorsOf,
   LINE_CONTRAST,
@@ -19,6 +21,7 @@ import {
 } from './scenes.ts';
 
 const scene = (id) => JSON.parse(readFileSync(new URL(`../../../public/research/${id}.tys`, import.meta.url), 'utf8'));
+const guidance = JSON.parse(readFileSync(new URL('../../data/guidance.json', import.meta.url), 'utf8'));
 
 // the panel ids at the leaves of a layout tree
 const leaves = (node) => (node.kind === 'panel' ? [node.id] : [...leaves(node.a), ...leaves(node.b)]);
@@ -116,24 +119,54 @@ for (const id of Object.keys(specs)) {
   }
 }
 
-test('the guidance scene is recolored on the dark page only', () => {
-  const light = adapt('guidance', scene('guidance'), 960, 'light');
-  const dark = adapt('guidance', scene('guidance'), 960, 'dark');
-  assert.match(light, /#1f4e79/);
-  assert.doesNotMatch(dark, /#1f4e79/);
-  assert.match(dark, /#86b6e8/);
+test('the guidance scene shows the flights alone, with room for the page\'s own parts', () => {
+  const source = scene('guidance');
+  const wide = JSON.parse(adapt('guidance', source, 704, 'light', pages.light));
+  const narrow = JSON.parse(adapt('guidance', source, 343, 'light', pages.light));
+  for (const made of [wide, narrow]) {
+    assert.deepEqual(Object.keys(made.views), ['flights']);
+    assert.deepEqual(made.initial.layout, { kind: 'panel', id: 'flights' });
+    // the page has its own tick boxes, legend, and clock
+    assert.deepEqual(made.overlays, []);
+    // a toggle per method of the page, in the page's order: the viewer's checkboxes are handed the ticks by their place
+    const toggles = made.controls.filter((control) => control.kind === 'toggle').map((control) => control.variable);
+    assert.deepEqual(toggles, methodsOf(guidance).map((method) => method.id));
+    assert.deepEqual(Object.keys(made.variables), toggles);
+    // nothing of a method the page leaves out is drawn, or would ask for its variable
+    for (const layer of made.views.flights.layers) assert.ok(!LEFT_OUT.includes(layer.visible?.var));
+  }
+  // the lower part of the stage is left to the page, and on a wide figure the right of it too
+  const { strip } = specs.guidance;
+  assert.ok(wide.views.flights.margin.bottom >= strip.wide && wide.views.flights.margin.right >= BESIDE);
+  assert.ok(narrow.views.flights.margin.bottom >= strip.narrow && narrow.views.flights.margin.right < 0.05);
+});
+
+test('the guidance scene takes the page\'s colors, one per method, and the page\'s parts the scene\'s', () => {
+  for (const [theme, palette] of Object.entries(pages)) {
+    const colors = colorsOf('guidance', theme, palette);
+    const text = adapt('guidance', scene('guidance'), 704, theme, palette);
+    const { tokens, swatches } = specs.guidance;
+    for (const was of [...Object.keys(tokens), ...Object.keys(specs.guidance.colors[theme])]) {
+      assert.ok(!text.includes(was), `${was} is left in the scene on the ${theme} page`);
+      assert.ok(colors[was]);
+    }
+    for (const [name, was] of Object.entries(swatches)) assert.ok(colors[was], `no color for --scene-${name}`);
+    // each method of the page has its swatch, and no two the same color
+    const methods = methodsOf(guidance).map((method) => colors[swatches[method.id]]);
+    assert.ok(methods.every(Boolean));
+    assert.equal(new Set(methods).size, methods.length);
+  }
 });
 
 // the page's colors as ./palette.ts reads them from global.css
 const pages = {
-  light: { '--color-bg': '#fbfaf7', '--color-muted': '#6e727c', '--manifold-stable': '#0e6b6f', '--manifold-unstable': '#936149' },
-  dark: { '--color-bg': '#111317', '--color-muted': '#8d929c', '--manifold-stable': '#0e6b6f', '--manifold-unstable': '#dcac8b' },
+  light: { '--color-bg': '#fbfaf7', '--color-line': '#e0ddd5', '--color-muted': '#6e727c', '--manifold-stable': '#0e6b6f', '--manifold-unstable': '#936149' },
+  dark: { '--color-bg': '#111317', '--color-line': '#2c3038', '--color-muted': '#8d929c', '--manifold-stable': '#0e6b6f', '--manifold-unstable': '#dcac8b' },
 };
 
 test('the reverse diffusion takes its line colors from the page, readable on its background', () => {
-  // a scene whose spec names no color of the page reads none
-  assert.deepEqual(tokensOf('homotopy'), []);
-  assert.ok(tokensOf('reverse-diffusion').includes(BACKGROUND));
+  // every scene names colors of the page, and reads the page's background with them
+  for (const id of Object.keys(specs)) assert.ok(tokensOf(id).includes(BACKGROUND), id);
   for (const [theme, palette] of Object.entries(pages)) {
     for (const token of tokensOf('reverse-diffusion')) assert.ok(palette[token], `the test's page lacks ${token}`);
     const colors = colorsOf('reverse-diffusion', theme, palette);
@@ -217,6 +250,90 @@ test('the labels of the reverse diffusion come and go one by one, within the sce
     assert.ok(labels[i].opacity.keys[0][0] >= labels[i - 2].opacity.keys.at(-1)[0], `${labels[i].text} overlaps two`);
   }
   // none is left in the scene's still, which has no texts (./stills.ts)
+});
+
+test('the homotopy takes the page\'s colors: its orbits, its samples, and the example in the soft red', () => {
+  const source = scene('homotopy');
+  for (const [theme, palette] of Object.entries(pages)) {
+    for (const token of tokensOf('homotopy')) assert.ok(palette[token], `the test's page lacks ${token}`);
+    const colors = colorsOf('homotopy', theme, palette);
+    const adapted = JSON.parse(adapt('homotopy', source, 704, theme, palette));
+    const text = JSON.stringify(adapted);
+    for (const was of ['#c07a3a', '#5468ff', '#9a9a9a', '#ec8714', '#6a6aff']) {
+      assert.ok(JSON.stringify(source).includes(was), `the scene no longer has ${was}`);
+      assert.ok(!text.includes(was), `${was} is left in the scene on the ${theme} page`);
+      if (colors[was] !== '#ffffff') assert.ok(contrast(colors[was], palette[BACKGROUND]) >= LINE_CONTRAST, was);
+    }
+    const line = (set) => adapted.views.transfer.layers.find((layer) => layer.sets?.set === set).color;
+    // the orbit the transfer reaches is the orange of the target orbits in the other figures
+    assert.equal(line('target-dro'), palette['--manifold-unstable']);
+    assert.equal(line('initial-dro'), colors['#c07a3a']);
+    // a line and its entry in the legend have the same color
+    const [, , transferLegend, samplesLegend] = adapted.overlays;
+    assert.deepEqual(transferLegend.entries.map((entry) => entry.line.color), [line('initial-dro'), line('target-dro')]);
+    const marker = (set) => adapted.views.objectives.layers.find((layer) => layer.sets?.set === set).marker.color;
+    assert.deepEqual(samplesLegend.entries.map((entry) => entry.marker.color), [marker('samples'), marker('picks'), marker('pareto')]);
+  }
+});
+
+test('the homotopy says in words what its slider, its axes, and its panels show', () => {
+  const { ends, sweep } = specs.homotopy.slider;
+  assert.deepEqual(ends, ['Jupiter–Europa', 'Saturn–Titan']);
+  assert.ok(sweep > 3 && sweep < 12, 'the pass through the slider is neither a flicker nor a wait');
+  const source = scene('homotopy');
+  // the scene's own label stays the slider's name for a screen reader
+  assert.match(source.controls[0].label, /^Homotopy parameter/);
+  for (const width of [343, 704]) {
+    const adapted = JSON.parse(adapt('homotopy', source, width, 'light'));
+    const [transferTitle, samplesTitle, transferLegend, samplesLegend] = adapted.overlays;
+    assert.equal(transferTitle.text, 'Example transfer');
+    assert.equal(samplesTitle.text, 'Feasible samples at this step');
+    assert.deepEqual(transferLegend.entries.map((entry) => entry.label), ['Initial DRO', 'Target DRO']);
+    assert.deepEqual(samplesLegend.entries.map((entry) => entry.label), ['Feasible solutions', 'Example transfer', 'Pareto optimal solutions']);
+    const titles = adapted.views.objectives.layers
+      .filter((layer) => layer.kind === 'label' && !/^\d+$/.test(layer.text))
+      .map((layer) => [layer.text].flat().map((part) => (typeof part === 'string' ? part : part.sub)).join(''));
+    assert.deepEqual(titles.sort(), ['Fuel use \u0394\u{1d45a} [kg]', 'Time of flight \u{1d70f}s [TU]']);
+    assert.equal(adapted.controls[0].label, source.controls[0].label);
+  }
+});
+
+// stacked, the transfer's panel is flatter than the slide's, and the scene's own window let the orbits run under the
+// title and the legend
+test('on a phone the homotopy\'s orbits fit between the title and the legend', () => {
+  const source = scene('homotopy');
+  for (const width of [320, 343, 453, 639]) {
+    const adapted = JSON.parse(adapt('homotopy', source, width, 'light'));
+    const { camera, margin } = adapted.views.transfer;
+    const [key] = camera.keys;
+    const stage = width * specs.homotopy.ratio.narrow;
+    const panel = { width, height: stage * adapted.initial.layout.ratio };
+    const perUnit = (panel.width * (1 - margin.left - margin.right)) / key.width;
+    // the initial DRO at h = 0 is about 0.29 of the frame's units high and 0.15 wide
+    assert.ok(0.29 * perUnit <= panel.height * (1 - margin.top - margin.bottom) + 0.5, `too high at ${width} px`);
+    assert.ok(0.15 * perUnit <= panel.width * (1 - margin.left - margin.right), `too wide at ${width} px`);
+    assert.deepEqual(key.center, [0, 0]);
+  }
+});
+
+test('beside the plot the homotopy\'s orbits fill the height between the title and the legend', () => {
+  const source = scene('homotopy');
+  assert.ok(specs.homotopy.ratio.wide > 0.4, 'the figure is no higher than the slide');
+  for (const width of [640, 704, 1240]) {
+    const adapted = JSON.parse(adapt('homotopy', source, width, 'light'));
+    const { camera, margin } = adapted.views.transfer;
+    const [key] = camera.keys;
+    const panel = { width: width * adapted.initial.layout.ratio, height: width * specs.homotopy.ratio.wide };
+    const perUnit = (panel.width * (1 - margin.left - margin.right)) / key.width;
+    const room = panel.height * (1 - margin.top - margin.bottom);
+    // the initial DRO at h = 0, about 0.29 of the frame's units high, takes most of the room and no more
+    assert.ok(0.29 * perUnit <= room + 0.5, `too high at ${width} px`);
+    assert.ok(0.29 * perUnit >= 0.9 * room, `smaller than it could be at ${width} px`);
+    // and it is larger than the scene's own window drew it
+    assert.ok(key.width < source.views.transfer.camera.keys[0].width);
+    // right of the middle, for the texts at the top left
+    assert.ok(key.center[0] < 0);
+  }
 });
 
 test('adapt leaves the source scene as it was', () => {

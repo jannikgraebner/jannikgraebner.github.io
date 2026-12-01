@@ -1,0 +1,171 @@
+---
+// over the guidance figure, in the page's own type: a tick box per guidance method, which shows or hides the method's
+// flight in the scene (the script hands each tick to the viewer's own toggle), and what the scene's other lines are.
+// the methods and whether they start ticked are the scene's (src/data/guidance.json), by the page's names and without
+// the ones the page leaves out, as the adapted scene has them (src/lib/tycho/scenes.ts). the swatches take the scene's
+// colors from --scene-*, which the figure sets on its <figure> once the scene is adapted (src/lib/tycho/figure.ts);
+// until then they have the page's colors
+import data from '../data/guidance.json';
+import { methodsOf, type Guidance } from '../lib/tycho/guidance';
+
+const methods = methodsOf(data as unknown as Guidance);
+
+const lines = [
+  { kind: 'initial', label: 'Initial orbit' },
+  { kind: 'target', label: 'Target orbit' },
+  { kind: 'nominal', label: 'Nominal plan' },
+  { kind: 'outage', label: 'Outage coast' },
+];
+---
+
+<div class="key">
+  <fieldset data-methods>
+    <legend>Guidance methods shown in the figure</legend>
+    {
+      methods.map(({ id, label, on }) => (
+        <label class={`method ${id}`}>
+          <input type="checkbox" data-method={id} checked={on} />
+          <svg viewBox="0 0 22 10" aria-hidden="true">
+            <line x1="1" x2="21" y1="5" y2="5" />
+          </svg>
+          {label}
+        </label>
+      ))
+    }
+  </fieldset>
+  <ul aria-label="Other lines of the figure">
+    {
+      lines.map(({ kind, label }) => (
+        <li>
+          <svg class={kind} viewBox="0 0 22 10" aria-hidden="true">
+            <line x1="1" x2="21" y1="5" y2="5" />
+          </svg>
+          {label}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  // the viewer keeps a checkbox per toggle of its scene, in the order of the scene's controls, which is the order of
+  // the tick boxes here. it has them anew, as the scene starts, each time the figure loads the scene (when the width
+  // or the theme changes), so the ticks are handed over again then
+  for (const methods of document.querySelectorAll<HTMLElement>('[data-methods]')) {
+    const box = methods.closest('.tycho-figure')?.querySelector<HTMLElement>('.tycho-box');
+    const ticks = [...methods.querySelectorAll<HTMLInputElement>('input[data-method]')];
+    const hand = () => {
+      const toggles = box?.querySelector('tycho-viewer')?.shadowRoot?.querySelectorAll<HTMLInputElement>('.vars input[type="checkbox"]');
+      ticks.forEach((tick, i) => {
+        const toggle = toggles?.[i];
+        if (!toggle || toggle.checked === tick.checked) return;
+        toggle.checked = tick.checked;
+        toggle.dispatchEvent(new Event('change'));
+      });
+    };
+    methods.addEventListener('change', hand);
+    box?.addEventListener('tycho:load', hand);
+  }
+</script>
+
+<style>
+  .key {
+    --teal: var(--scene-refined, var(--color-highlight-text, var(--color-highlight)));
+    display: grid;
+    gap: 0.35rem;
+    max-width: var(--measure);
+    margin: 0 auto 0.75rem;
+    font-size: var(--fs-0);
+    line-height: 1.4;
+    color: var(--color-subtle);
+  }
+
+  fieldset,
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* for screen readers only */
+  legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  label,
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  /* a tick box is a finger-sized target on a phone */
+  label {
+    min-height: 1.75rem;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--swatch);
+    cursor: pointer;
+  }
+
+  svg {
+    flex: none;
+    width: 1.375rem;
+    height: 0.625rem;
+    fill: none;
+    stroke: var(--swatch);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .refined {
+    --swatch: var(--teal);
+  }
+
+  .pd {
+    --swatch: var(--scene-pd, var(--color-muted));
+  }
+
+  .lqr {
+    --swatch: var(--scene-lqr, var(--color-muted));
+  }
+
+  .resolve {
+    --swatch: var(--scene-resolve, var(--color-muted));
+  }
+
+  li svg {
+    --swatch: var(--scene-quiet, var(--color-muted));
+    stroke-width: 1.6;
+  }
+
+  li .target {
+    --swatch: var(--color-text);
+  }
+
+  li .nominal {
+    stroke-dasharray: 0.1 3.4;
+  }
+
+  li .outage {
+    stroke-dasharray: 5 3;
+    stroke-linecap: butt;
+    stroke-width: 2;
+  }
+</style>

@@ -114,9 +114,15 @@ and `CV_REPO=...` points to the CV repository elsewhere. Commit both files after
 
 `src/pages/research.astro` lists the projects of `src/data/research.ts`: title, text, the papers (by their keys
 in `publications.bib`), and a TyCHO scene (`src/components/TychoFigure.astro`), the same interactive scene as in the
-talk deck. The scenes come from `Research/Presentations/talk-ml-trajectory-generation/scenes/build/` and
-`Research/Auto_GNC_project/Auto_GNC/results/tycho/`; `scripts/research/export-scenes.mjs` copies each one's scene
-document and data container out of its page into `public/research/<id>.tys` and `<id>.tyd`:
+talk deck. The scenes come from the deck, `Research/Presentations/talk-ml-trajectory-generation/`: the reverse
+diffusion and the homotopy from the pages of `scenes/build/`, the guidance from the slide "Comparison to Baselines:
+at an early stage, L2" of `index.html` (the viewer named `method-comparison-l2-0005`).
+`scripts/research/export-scenes.mjs` copies each one's scene document and data container out of its page into
+`public/research/<id>.tys` and `<id>.tyd`. For the guidance figure it also writes `src/data/guidance.json`: the
+switching function of the flight and of the nominal plan, the queries of the network, the outage, and how each
+method ends (its distance to the target orbit, the fuel it adds), read from the cache the scene was made from
+(`Auto_GNC/data/animations/method_comparison_heo_l2_halo_0005/`, a NumPy file that `scripts/research/npz.mjs`
+reads), with the scene's clock and toggles:
 
 ```bash
 node scripts/research/export-scenes.mjs
@@ -151,7 +157,7 @@ It loads the runtime, its scene, and its data when it nears the view, and plays 
 who prefers reduced motion starts it with the play button). `src/lib/tycho/scenes.ts` adapts each scene to its
 figure: it scales the scene's markers and lines, which are in pixels for a slide, with the figure's width, and
 its texts too, but not below 10 px; it moves legends that would then collide (`wide` and `narrow` per scene);
-below 640 px it stacks the panels (the guidance scene keeps only its trajectory); it gives bodies fixed sizes
+below 640 px it stacks the panels; it gives bodies fixed sizes
 where a scene asks for it (the reverse diffusion, whose Moon would otherwise shrink to a gray dot); and it swaps
 colors that do not read on the dark page.
 
@@ -170,11 +176,46 @@ one that is too close to the page for a thin line (less than 4.5:1, the teal on 
 darkened in its hue until it reads (`colors.ts`). Colors the site does not have, as the red of the spacecraft,
 are set per theme in the spec.
 
+The guidance figure has parts of the page's own around its scene, which shows one engine outage flown by several
+guidance methods. Of the slide's scene the page keeps the flights: it leaves out the plot of the distance to the
+target orbit and the network without refinement (`LEFT_OUT` in `guidance.ts`), and calls the network with
+refinement "Guidance network".
+
+- `GuidanceLegend.astro`, over the figure: a tick box per method and the legend of the scene's other lines. The
+  scene has a toggle per method; the viewer keeps a checkbox for each in its (hidden) header, and a tick is handed
+  to that checkbox. The figure sends `tycho:load` on its box each time it loads the scene anew (another width or
+  theme), and the ticks are handed over again.
+- `GuidanceStrip.astro`, over the parts of the stage that the scene leaves empty (`strip` in its spec is the share
+  of the stage's height under the flights, `BESIDE` the share of a wide stage's width beside them):
+  - the fuel that each method that arrives adds, as a bar that appears when the method arrives: its fuel from the
+    end of the outage on, less what the nominal plan had left to burn then, in percent of the nominal plan's fuel
+    (as on the slide and in the paper's comparison tables);
+  - a sketch of the network, which lights up for 0.4 s at each query of the guidance network;
+  - the switching function of the guidance network's flight, drawn as the flight goes, over the one of the nominal
+    plan.
+
+  `strip.ts` reads the viewer's clock on every frame while the figure is in view, so all of it follows play, pause,
+  and scrubbing. The calculations are in `guidance.ts`, with tests.
+- Both draw with the scene's colors: the figure sets them on its `<figure>` as `--scene-<name>` (`swatches` in
+  the spec).
+
+The guidance network takes the page's teal. The three colors of the baselines are not the site's; they were chosen
+with the teal, per page, so that all pairs pass the checks of the dataviz palette validator (color vision
+deficiencies, normal vision, contrast). Check again if the teal changes.
+
 The viewer draws the picture of a body without smoothing, so a picture of another size than the body comes out
 coarse. For the bodies a spec gives a size, the figure therefore swaps the pictures the scene was written with
 for ones of exactly the pixels they are drawn at (`bodies.ts` puts them into the scene's data, `container.ts`):
 `public/images/earth-*.webp` and `moon-*.webp` at 1 and 2 pixels per CSS px (the viewer draws at no more than
 2), or, at another zoom, the larger one scaled down by the browser.
+
+The transfer-learning figure has a slider in place of a clock. Its spec's `slider` says how the page presents it
+(`slider.ts`): the names of the slider's two ends stand beside it ("Jupiter–Europa" and "Saturn–Titan"; the
+scene's own label, "Homotopy parameter h", stays its name for a screen reader), and when the figure comes into
+view the page steps through the slider once, so that a visitor sees that the figure changes and what changes it.
+The pass waits while the figure is out of view, ends for good at the first press or key on the figure, and does
+not start for a visitor who prefers reduced motion. The spec's `tune` also rewords the scene for the page: the
+axes in words, one term ("Example transfer") in both panels, and a legend without the one line that needs none.
 
 `src/lib/tycho/figure.ts` hides the viewer's title and panel headers,
 draws the playback bar and sliders in the site's teal highlight, lets a vertical swipe or the mouse wheel scroll the page
