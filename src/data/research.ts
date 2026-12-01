@@ -36,7 +36,7 @@ export const projects: Project[] = [
     scene: 'guidance',
     label:
       'Interactive figure: after an engine outage, up to four guidance methods fly a spacecraft from near the Earth toward a halo orbit beyond the Moon. Beside the flights, the fuel that the two methods that arrive add: the guidance network 34 percent of the nominal plan’s fuel, the re-solve 68 percent. Below, a sketch of the network lights up at each of its queries, and the switching function of its flight is drawn over time.',
-    hint: 'Tick the boxes over the figure to choose the methods. The bar below plays, pauses, and scrubs through the flight; drag or pinch the flights to look closer.',
+    hint: 'Tick the boxes over the figure to choose the methods. You can also drag or pinch the trajectories to look closer.',
     papers: ['graebner2026jgcd'],
   },
   {
