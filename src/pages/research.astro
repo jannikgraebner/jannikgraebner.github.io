@@ -22,6 +22,17 @@ const papersOf = (keys: string[]) =>
     The figures are made with <a href="https://github.com/beeson-group/tycho">TyCHO</a>, our group's library for interactive
     astrodynamics visualizations.
   </p>
+  <nav aria-label="Projects on this page">
+    <ul class="jump">
+      {
+        projects.map((project) => (
+          <li>
+            <a href={`#${project.id}`}>{project.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 
   {
     projects.map((project) => (

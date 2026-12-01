@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import sharp from 'sharp';
+import { projects } from '../../data/research.ts';
+import { picture, STILL, stills, stillScene, THEMES } from './stills.ts';
+
+const scene = (id) => JSON.parse(readFileSync(new URL(`../../../public/research/${id}.tys`, import.meta.url), 'utf8'));
+const TEXTS = ['label', 'text', 'legend', 'axes'];
+
+test('a still is one panel of its scene, without texts, where the still says', () => {
+  for (const [id, still] of Object.entries(stills)) {
+    const source = scene(id);
+    assert.ok(source.initial.panels[still.panel], `${id}: the scene has no panel ${still.panel}`);
+    if (still.at !== undefined) {
+      const { seconds, keys } = source.clock;
+      assert.ok(still.at >= 0 && still.at <= (seconds ?? keys.at(-1)[0]), `${id}: ${still.at} s is not on the clock`);
+    }
+    for (const variable of Object.keys(still.variables ?? {})) {
+      assert.ok(source.variables?.[variable], `${id}: the scene has no variable ${variable}`);
+    }
+
+    for (const theme of THEMES) {
+      const made = JSON.parse(stillScene(id, source, theme));
+      assert.deepEqual(made.initial.layout, { kind: 'panel', id: still.panel });
+      assert.deepEqual(Object.keys(made.initial.panels), [still.panel]);
+      assert.deepEqual(made.overlays, []);
+      const view = made.views[made.initial.panels[still.panel].view];
+      assert.ok(view.layers.length > 0);
+      assert.ok(view.layers.every((layer) => !TEXTS.includes(layer.kind)), `${id}: a text is left in the still`);
+      for (const [variable, value] of Object.entries(still.variables ?? {})) {
+        assert.equal(made.initial.variables[variable], value);
+      }
+    }
+    // the scene itself is left as it was
+    assert.deepEqual(source, scene(id));
+  }
+});
+
+// node scripts/research/stills.mjs writes them, at the size the home page lays them out for
+test('every project of the research page has its still for the light and the dark page', async () => {
+  for (const project of projects) {
+    assert.ok(stills[project.scene], `no still for the scene ${project.scene}`);
+    for (const theme of THEMES) {
+      const file = new URL(`../../assets/research/${picture(project.scene, theme)}`, import.meta.url);
+      const meta = await sharp(file.pathname).metadata();
+      assert.equal(meta.width, STILL.width * STILL.density, `${file.pathname} has another width`);
+      assert.equal(meta.height, STILL.height * STILL.density, `${file.pathname} has another height`);
+    }
+  }
+});

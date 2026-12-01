@@ -5,7 +5,10 @@ import Base from '../layouts/Base.astro';
 import Publication from '../components/Publication.astro';
 import { Content as About } from '../content/about.md';
 import publications from '../data/publications.json';
+import { projects } from '../data/research';
 import { site } from '../data/site';
+import type { SceneId, Theme } from '../lib/tycho/scenes';
+import { picture, THEMES } from '../lib/tycho/stills';
 
 // the portrait, optional: src/assets/portrait-cutout.webp is the person cut out of an edited picture, with the circle
 // that was behind them in portrait-cutout.json (both written by scripts/images/portrait.mjs). the page draws that
@@ -20,6 +23,11 @@ const circleStyle =
   circle &&
   `--circle-x: ${((circle.cx - circle.r) / circle.width) * 100}%; --circle-y: ${((circle.cy - circle.r) / circle.height) * 100}%; ` +
     `--circle-w: ${(2 * circle.r) / circle.width}; --picture-ratio: ${circle.width / circle.height}`;
+
+// the still of a project's figure for its teaser, one for the light and one for the dark page (written by
+// scripts/research/stills.mjs); a project without them gets a teaser without a picture
+const stills = import.meta.glob<{ default: ImageMetadata }>('../assets/research/*.webp', { eager: true });
+const stillOf = (scene: SceneId, theme: Theme) => stills[`../assets/research/${picture(scene, theme)}`]?.default;
 
 // the entries the CV marks `selected` in publications.bib, in the order of the publications page
 const selected = publications.filter((pub) => pub.selected);
@@ -50,6 +58,43 @@ const selected = publications.filter((pub) => pub.selected);
   </section>
 
   <div class="prose"><About /></div>
+
+  <section class="section" aria-labelledby="research">
+    <div class="section-head">
+      <h2 id="research">Research</h2>
+      <a href="/research/">Research page</a>
+    </div>
+    <ul class="teasers">
+      {
+        projects.map((project) => (
+          <li>
+            <a class="teaser" href={`/research/#${project.id}`}>
+              <span class="teaser-picture">
+                {THEMES.map((theme) => {
+                  const still = stillOf(project.scene, theme);
+                  return (
+                    still && (
+                      <Image
+                        class={`on-${theme}`}
+                        src={still}
+                        alt=""
+                        widths={[240, 480, 720]}
+                        sizes="(min-width: 40em) 220px, 136px"
+                        quality={90}
+                        loading="lazy"
+                      />
+                    )
+                  );
+                })}
+              </span>
+              <span class="teaser-title">{project.title}</span>
+              <span class="teaser-text">{project.teaser}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 
   <section class="section" aria-labelledby="selected">
     <div class="section-head">

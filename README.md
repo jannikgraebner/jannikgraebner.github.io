@@ -123,6 +123,19 @@ export. The scenes are format 0.4, which the runtime in `public/vendor/tycho/` r
 its NOTICE and AUTHORS. The released TyCHO 0.3.x reads format 0.5 only, so a scene written again with a released
 pytycho needs that release's runtime there too.
 
+At its top, the page lists its projects as links to their sections. The home page has a teaser per project: a
+still of its figure, its title, and its `teaser` sentence of `src/data/research.ts`, all one link to the project on
+the research page. A still (`src/assets/research/<scene>-light.webp` and `-dark.webp`, for the two pages) is one
+panel of the scene at one moment, without its texts; `src/lib/tycho/stills.ts` says which panel, when, and which
+part of it. The viewer itself draws the stills, in a headless Google Chrome on the running dev server:
+
+```bash
+node scripts/research/stills.mjs
+```
+
+Run it with `npm run dev` running after a scene or a still changes (`CHROME=...` names another Chrome or Chromium),
+and commit the pictures; the test `stills.test.mjs` checks that every project has both.
+
 A figure is as wide as the text, without a frame: the page's background behind it fades out into the backdrop.
 It loads the runtime, its scene, and its data when it nears the view, and plays while it is in view (a visitor
 who prefers reduced motion starts it with the play button). `src/lib/tycho/scenes.ts` adapts each scene to its

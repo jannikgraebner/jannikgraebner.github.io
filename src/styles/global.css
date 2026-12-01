@@ -618,6 +618,111 @@ h3 {
   color: var(--color-highlight);
 }
 
+/* a teaser per project of the research page: a still of its figure (scripts/research/stills.mjs), its title, and one
+   sentence, all one link to the project. on a phone they stand one below the other, the picture beside the text; on
+   a wider screen in a row of three, the picture on top */
+.teasers {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.teaser {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.teaser-picture {
+  grid-row: 1 / -1;
+  align-self: center;
+  aspect-ratio: 4 / 3;
+}
+
+/* a still has the page's background, and its edges fade out, so that it stands in the page without a frame */
+.teaser-picture img {
+  --fade: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  width: 100%;
+  -webkit-mask-image: var(--fade);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade);
+  mask-composite: intersect;
+}
+
+.teaser-title {
+  grid-area: 2 / 2;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-accent);
+}
+
+.teaser:hover .teaser-title {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.18em;
+}
+
+.teaser-text {
+  grid-area: 3 / 2;
+  margin-top: 0.2rem;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--color-subtle);
+}
+
+/* in the row of three, the pictures, the titles, and the sentences each share a row of the list's grid, so that the
+   sentences start at one height; a title shorter than its neighbors stands on the bottom of its row, next to its
+   sentence */
+@media (min-width: 40em) {
+  .teasers {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 1.5rem;
+  }
+
+  .teasers li,
+  .teaser {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+  }
+
+  .teaser-picture,
+  .teaser-title,
+  .teaser-text {
+    grid-area: auto;
+  }
+
+  .teaser-title {
+    align-self: end;
+    margin-top: 0.25rem;
+  }
+}
+
+/* of a picture made once for the light and once for the dark page, the one for the page is shown */
+.on-dark,
+:root[data-theme='dark'] .on-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .on-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .on-light {
+    display: none;
+  }
+
+  :root:not([data-theme='light']) .on-dark {
+    display: block;
+  }
+}
+
 /* prose, the reading styles for a Markdown body */
 .prose {
   margin-top: 2.25rem;
@@ -735,6 +840,49 @@ h3 {
   margin-top: 0.75rem;
   font-size: var(--fs-1);
   color: var(--color-subtle);
+}
+
+/* the projects as links at the top of the page: one below the other on a phone, each a finger-sized target, and in a
+   row with dots between them on a wider screen (the dot trails its item, as in .interests) */
+.jump {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.25rem;
+  font-size: var(--fs-1);
+}
+
+.jump a {
+  display: inline-block;
+  padding-block: 0.35rem;
+}
+
+.jump li::before {
+  content: '↓';
+  margin-right: 0.5rem;
+  color: var(--color-highlight);
+}
+
+@media (min-width: 40em) {
+  .jump {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+
+  .jump li::before {
+    content: none;
+  }
+
+  .jump li:not(:last-child)::after {
+    content: '·';
+    margin-left: 0.5rem;
+    color: var(--color-highlight);
+  }
+}
+
+/* a project reached from such a link (or from the home page) starts a little below the top of the window */
+.project {
+  scroll-margin-top: 1.5rem;
 }
 
 .project h2 {
