@@ -4,4 +4,4 @@ I am interested in applying machine learning to problems in spaceflight. In part
 
 I am from Germany and studied aerospace engineering at the University of Stuttgart, where I completed my B.Sc. and M.Sc. During my Bachelor's, I spent half a year as an intern at ArianeGroup in Munich. My Master's took me to the US twice: first for an exchange year at the University of Virginia, and again in March 2024 to write my thesis with the [Beeson Group](https://beeson.princeton.edu/) at Princeton. That September, I started my PhD in the same group.
 
-Outside of research, I enjoy sports, especially rock climbing, soccer, and tennis. I also like playing the piano and the cello. I love traveling, preferably to places where I can surf or ski. At the moment, I am taking flying lessons at Princeton Airport, working towards my private pilot license.
+Outside of research, I enjoy sports, especially rock climbing, soccer, and tennis. I also like playing the piano and the cello. I love traveling, preferably to places where I can surf or ski. I am currently taking flying lessons at Princeton Airport, working towards my private pilot license.
