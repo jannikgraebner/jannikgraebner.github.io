@@ -2,9 +2,12 @@
 // nears the view, it loads the runtime (public/vendor/tycho/tycho.js, once per page), the scene, and its data, and
 // puts a <tycho-viewer> in the figure, which plays while it is in view (unless the visitor prefers reduced motion)
 // and has its own play, pause, scrubber, and speed. the scene is adapted to the figure's width and the site's theme
-// (./scenes.ts) and adapted again when either changes enough to matter
+// and colors (./scenes.ts, ./palette.ts), its bodies get pictures of the screen's pixels (./bodies.ts), and it is
+// adapted again when any of these changes enough to matter
 import { currentTheme } from '../theme';
-import { adapt, scaleOf, specs, variantOf, type Scene, type SceneId, type Theme, type Variant } from './scenes';
+import { drawRatio, withBodyPictures } from './bodies';
+import { sitePalette } from './palette';
+import { adapt, scaleOf, specs, tokensOf, variantOf, type Scene, type SceneId, type Theme, type Variant } from './scenes';
 
 const RUNTIME = '/vendor/tycho/tycho.js';
 
@@ -74,11 +77,27 @@ export function mountTychoFigure(box: HTMLElement) {
   let source: Scene | null = null;
   let data: Uint8Array | null = null;
   let viewer: Viewer | null = null;
-  let shown: { variant: Variant; scale: number; theme: Theme } | null = null;
+  let shown: { variant: Variant; scale: number; theme: Theme; ratio: number; colors: string } | null = null;
+  let pictured: { ratio: number; bytes: Uint8Array } | null = null;
   let busy = false;
   let again = false;
 
-  // loads the scene into the viewer for the figure's current width and theme, unless what it shows already fits
+  // the scene's data with the pictures of its bodies for the ratio, or as it is if they cannot be had
+  const dataAt = async (scene: Scene, bytes: Uint8Array, ratio: number) => {
+    if (!spec.bodies) return bytes;
+    if (pictured?.ratio !== ratio) {
+      try {
+        pictured = { ratio, bytes: await withBodyPictures(bytes, scene, spec.bodies, ratio) };
+      } catch (error) {
+        console.warn(error);
+        return bytes;
+      }
+    }
+    return pictured.bytes;
+  };
+
+  // loads the scene into the viewer for the figure's current width, the page's theme and colors, and the screen's
+  // pixels, unless what it shows already fits
   const show = async () => {
     if (!source || !data || !viewer) return;
     if (busy) {
@@ -88,12 +107,23 @@ export function mountTychoFigure(box: HTMLElement) {
     const width = box.clientWidth;
     const theme = currentTheme();
     viewer.setAttribute('theme', theme);
-    const want = { variant: variantOf(width), scale: scaleOf(id, width), theme };
-    const recolored = spec.colors !== undefined && shown?.theme !== theme;
-    if (shown && shown.variant === want.variant && Math.abs(want.scale / shown.scale - 1) < 0.15 && !recolored) return;
+    const palette = sitePalette(box, tokensOf(id));
+    const want = { variant: variantOf(width), scale: scaleOf(id, width), theme, ratio: drawRatio(), colors: JSON.stringify(palette) };
+    const recolored = shown?.colors !== want.colors || (spec.colors !== undefined && shown?.theme !== theme);
+    const repictured = spec.bodies !== undefined && shown?.ratio !== want.ratio;
+    if (
+      shown &&
+      shown.variant === want.variant &&
+      Math.abs(want.scale / shown.scale - 1) < 0.15 &&
+      !recolored &&
+      !repictured
+    ) {
+      return;
+    }
     busy = true;
     try {
-      await viewer.load(adapt(id, source, width, theme), data.slice());
+      const bytes = await dataAt(source, data, want.ratio);
+      await viewer.load(adapt(id, source, width, theme, palette), bytes.slice());
       style(viewer);
       shown = want;
       box.dataset.state = 'ready';
@@ -140,6 +170,19 @@ export function mountTychoFigure(box: HTMLElement) {
     }).observe(box);
     document.addEventListener('themechange', () => void show());
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => void show());
+    // another screen or another zoom has other pixels, hence other pictures of the bodies
+    const watchRatio = () => {
+      const pixels = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      pixels.addEventListener(
+        'change',
+        () => {
+          void show();
+          watchRatio();
+        },
+        { once: true },
+      );
+    };
+    if (spec.bodies) watchRatio();
   };
 
   // the mouse wheel and a trackpad's two-finger scroll scroll the page over a figure, as everywhere else; a pinch

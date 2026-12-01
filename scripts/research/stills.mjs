@@ -1,8 +1,9 @@
 // writes the still pictures of the home page's research teasers, src/assets/research/<scene>-<theme>.webp: one panel of
 // each project's TyCHO scene at one moment, without its texts (src/lib/tycho/stills.ts says which and when), for the
 // light and the dark page. the viewer itself draws them: a headless Chrome opens the research page of the running dev
-// server, loads each still's scene into a viewer of the still's size, and takes its picture. run after a scene or a
-// still changes, with `npm run dev` running:
+// server, loads each still's scene into a viewer of the still's size, with the page's colors and with pictures of the
+// bodies at the size they are drawn (as the figures do), and takes its picture. run after a scene, a still, or a color
+// of the site changes, with `npm run dev` running:
 //   node scripts/research/stills.mjs            (one or more scene ids to write only those)
 // SITE=<address> is the dev server if it is not http://localhost:4321, CHROME=<program> another Chrome or Chromium
 import { spawn } from 'node:child_process';
@@ -25,7 +26,10 @@ const wanted = ids.length ? ids : Object.keys(stills);
 // runs in the page: puts a viewer of the still's size over its top left corner, showing the still's scene at its
 // moment on a page of the given theme, and returns the page's background there
 async function show({ id, theme, at, width, height }) {
-  const { stillScene } = await import('/src/lib/tycho/stills.ts');
+  const { stills, stillScene } = await import('/src/lib/tycho/stills.ts');
+  const { tokensOf } = await import('/src/lib/tycho/scenes.ts');
+  const { sitePalette } = await import('/src/lib/tycho/palette.ts');
+  const { withBodyPictures } = await import('/src/lib/tycho/bodies.ts');
   if (!customElements.get('tycho-viewer')) {
     await new Promise((resolve, reject) => {
       const script = document.createElement('script');
@@ -56,7 +60,9 @@ async function show({ id, theme, at, width, height }) {
   // the viewer is otherwise at least 240 px high
   viewer.style.minHeight = '0';
   box.append(viewer);
-  await viewer.load(stillScene(id, source, theme), new Uint8Array(bytes));
+  const palette = sitePalette(box, tokensOf(id));
+  const data = await withBodyPictures(new Uint8Array(bytes), source, stills[id].bodies ?? {});
+  await viewer.load(stillScene(id, source, theme, palette), data);
   // only the panel: no title, panel header, statistics, or playback bar
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(

@@ -51,7 +51,7 @@ export const projects: Project[] = [
     label:
       'Interactive figure: one sample of the diffusion model turns from noise into a trajectory from GTO toward the Moon, while the cloud of samples in costate space collapses from noise into clusters.',
     caption:
-      'One sample of the diffusion model as its noise is removed, from n = 1000 to 0. Its trajectory is drawn in the Earth–Moon rotating frame, with the GTO spiral in blue, the halo orbit in purple, and the stable manifold of the halo in orange. Alongside are 1,500 samples in the space of the first three principal components of the costates; the red point is the sample whose trajectory is shown.',
+      'One sample of the diffusion model as its noise is removed, from n = 1000 to 0. Its trajectory is drawn in the Earth–Moon rotating frame, with the GTO spiral in gray, the halo orbit in orange, and the stable manifold of the halo in teal. Alongside are 1,500 samples in the space of the first three principal components of the costates; the red point is the sample whose trajectory is shown.',
     hint: 'Drag the cloud of samples to turn it. The bar below plays, pauses, and scrubs through the process.',
     papers: ['graebner2025globaljas'],
   },

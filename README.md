@@ -77,8 +77,10 @@ npm test
   (`--backdrop-under`). The Earth and the Moon are NASA's pictures (public domain, credited in `LICENSE`),
   the Moon larger than to scale, the Earth smaller, and the drawing moves left by a few pixels where the right
   edge would cut the Moon. Each picture is stored at 1, 2, and 3 times its size (`public/images/earth-*.webp`,
-  `moon-*.webp`) and drawn pixel for pixel at the screen's density, so it stays sharp; after a change to a
-  size in `BODIES` of `src/lib/backdrop.ts`, write them again (the test `backdrop.test.mjs` checks them):
+  `moon-*.webp`) and drawn pixel for pixel at the screen's density, so it stays sharp. The same script writes
+  the pictures of the bodies in the research figures and their stills (below). After a change to a size in
+  `BODIES` of `src/lib/backdrop.ts`, or to the `bodies` of a scene's spec or a still, write them again (the
+  tests `backdrop.test.mjs` and `bodies.test.mjs` check them):
 
   ```bash
   node scripts/images/bodies.mjs
@@ -136,8 +138,9 @@ part of it. The viewer itself draws the stills, in a headless Google Chrome on t
 node scripts/research/stills.mjs
 ```
 
-Run it with `npm run dev` running after a scene or a still changes (`CHROME=...` names another Chrome or Chromium),
-and commit the pictures; the test `stills.test.mjs` checks that every project has both.
+Run it with `npm run dev` running after a scene, a still, or a color of the site that a scene takes changes
+(`CHROME=...` names another Chrome or Chromium), and commit the pictures; the test `stills.test.mjs` checks that
+every project has both.
 
 A figure is as wide as the text, without a frame: the page's background behind it fades out into the backdrop.
 It loads the runtime, its scene, and its data when it nears the view, and plays while it is in view (a visitor
@@ -146,10 +149,33 @@ figure: it scales the scene's markers and lines, which are in pixels for a slide
 its texts too, but not below 10 px; it moves legends that would then collide (`wide` and `narrow` per scene);
 below 640 px it stacks the panels (the guidance scene keeps only its trajectory); it gives bodies fixed sizes
 where a scene asks for it (the reverse diffusion, whose Moon would otherwise shrink to a gray dot); and it swaps
-colors that do not read on the dark page. `src/lib/tycho/figure.ts` hides the viewer's title and panel headers,
+colors that do not read on the dark page.
+
+A spec's `tune` changes a scene at any width. The reverse diffusion's shows a smaller part of the synodic frame
+than the scene's own window (which holds every noisy trajectory and leaves the drawing small), names what its
+counter counts ("Diffusion step n ="), and drops the numbers of the ticks of the PCA box, whose values say little.
+The titles of its panels are smaller and in the muted gray, and labels at the GTO spiral, the halo orbit, the
+stable manifold, and the sampled trajectory fade in and out one by one while the scene plays (`NOTES`: a text, a
+point, and its seconds on the clock; the Earth and the Moon have none).
+
+A scene can also take its colors from the site (`tokens` in its spec: a color of the scene and the CSS custom
+property of `global.css` it becomes). The reverse diffusion draws the stable manifold in the teal and the halo
+orbit in the orange of the manifolds behind the page, and its GTO spiral in the muted gray, dimmed. The figure
+reads these colors from the page (`palette.ts`), so they follow the theme and any later change of the palette;
+one that is too close to the page for a thin line (less than 4.5:1, the teal on the dark page) is lightened or
+darkened in its hue until it reads (`colors.ts`). Colors the site does not have, as the red of the spacecraft,
+are set per theme in the spec.
+
+The viewer draws the picture of a body without smoothing, so a picture of another size than the body comes out
+coarse. For the bodies a spec gives a size, the figure therefore swaps the pictures the scene was written with
+for ones of exactly the pixels they are drawn at (`bodies.ts` puts them into the scene's data, `container.ts`):
+`public/images/earth-*.webp` and `moon-*.webp` at 1 and 2 pixels per CSS px (the viewer draws at no more than
+2), or, at another zoom, the larger one scaled down by the browser.
+
+`src/lib/tycho/figure.ts` hides the viewer's title and panel headers,
 draws the playback bar and sliders in the site's teal highlight, lets a vertical swipe or the mouse wheel scroll the page
 over a figure (a sideways drag still turns or pans the view, and a pinch or Ctrl or Cmd with the wheel zooms it),
-and loads the scene again when the theme or the width changes enough. A new scene needs an entry in `specs`
+and loads the scene again when the theme, the width, or the screen's pixel ratio changes enough. A new scene needs an entry in `specs`
 there, its source in the export script, and a project in `src/data/research.ts`.
 
 ## Talks

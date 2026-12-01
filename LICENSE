@@ -31,7 +31,8 @@ The texts under src/content/ and in the pages, the images under src/assets/ and 
 and the documents under public/files/ are the work of Jannik Graebner, and all rights to them are reserved
 unless a file says otherwise.
 
-public/images/earth-*.webp and public/images/moon-*.webp, the Earth and the Moon of the background, are NASA
+public/images/earth-*.webp and public/images/moon-*.webp, the Earth and the Moon of the background and of the
+research figures, are NASA
 imagery in the public domain, cut out of their black backgrounds and scaled down by
 scripts/images/bodies.mjs. The Earth is
 the Western Hemisphere globe of NASA Earth Observatory's "Blue Marble" (2002),

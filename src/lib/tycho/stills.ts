@@ -1,7 +1,7 @@
 // the still pictures of the home page's research teasers (src/assets/research/<scene>-<theme>.webp): one panel of a
 // project's TyCHO scene at one moment, without its titles, legends, and labels, which would not read at that size.
 // scripts/research/stills.mjs has the viewer draw each of them, for the light and the dark page, and saves the pictures
-import { recolor, resize, sizeBodies, specs, type Scene, type SceneId, type Theme } from './scenes.ts';
+import { colorsOf, recolor, resize, sizeBodies, specs, type Palette, type Scene, type SceneId, type Theme } from './scenes.ts';
 
 // the size in CSS px a still is laid out at, the widest a teaser shows it, and how many pixels per CSS px it has
 export const STILL = { width: 240, height: 180, density: 3 } as const;
@@ -18,7 +18,7 @@ export interface Still {
   variables?: Record<string, number>;
   // the factor for the scene's sizes in CSS px (markers, bodies; its lines thin out more slowly, as in ./scenes.ts)
   scale: number;
-  // the diameters in CSS px of these bodies, in place of their scaled sizes
+  // the diameters in CSS px of these bodies, in place of their scaled sizes (whole numbers, as in ./scenes.ts)
   bodies?: Record<string, number>;
   // the part of the view's plane that is shown, in the view's units, in place of the view's own window
   window?: { width: number; center: [number, number] };
@@ -34,7 +34,7 @@ export const stills: Record<SceneId, Still> = {
     panel: 'left',
     at: 22.4,
     scale: 0.45,
-    bodies: { earth: 12, moon: 10 },
+    bodies: { earth: 9, moon: 6 },
     window: { width: 1.95, center: [0.27, -0.105] },
   },
   // the example transfer halfway from Jupiter-Europa to Saturn-Titan, centered on the moon
@@ -45,10 +45,11 @@ export const stills: Record<SceneId, Still> = {
 
 const TEXTS = new Set(['label', 'text', 'legend', 'axes']);
 
-// the scene of a still on a page of the given theme, as the text the viewer loads
-export function stillScene(id: SceneId, source: Scene, theme: Theme): string {
+// the scene of a still on a page of the given theme and with the given colors, as the text the viewer loads
+export function stillScene(id: SceneId, source: Scene, theme: Theme, palette: Palette = {}): string {
   const still = stills[id];
   const scene: Scene = structuredClone(source);
+  specs[id].tune?.(scene);
   const panel = scene.initial.panels[still.panel];
   if (!panel) throw new Error(`stills: the scene ${id} has no panel ${still.panel}`);
   scene.initial.layout = { kind: 'panel', id: still.panel };
@@ -61,7 +62,6 @@ export function stillScene(id: SceneId, source: Scene, theme: Theme): string {
   if (still.window) view.camera = { kind: 'plane', keys: [{ at: 0, ...still.window }] };
   resize(scene, still.scale, 0.4 + 0.6 * still.scale);
   if (still.bodies) sizeBodies(scene, still.bodies);
-  const colors = specs[id].colors?.[theme];
-  if (colors) recolor(scene, colors);
+  recolor(scene, colorsOf(id, theme, palette));
   return JSON.stringify(scene);
 }

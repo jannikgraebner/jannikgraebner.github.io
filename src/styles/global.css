@@ -952,7 +952,8 @@ h3 {
   --tycho-background: var(--color-bg);
   --tycho-foreground: var(--color-text);
   --tycho-grid: var(--color-line);
-  --tycho-font: var(--font-serif);
+  /* the texts of a figure are in the sans of its caption and of the page's labels, not the serif of the prose */
+  --tycho-font: var(--font-sans);
 }
 
 .tycho-note {
