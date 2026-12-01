@@ -20,7 +20,7 @@ export interface Project {
 }
 
 export const intro =
-  'I work on methods that bring together optimal control and machine learning to design spacecraft trajectories. Here are three projects, each with a figure made from our results that you can play, pause, and explore. All of it is joint work with my advisor Ryne Beeson and, in places, with labmates.';
+  'I work on methods that bring together optimal control and machine learning to design spacecraft trajectories. Here are three projects, each with a figure made from our results that you can play, pause, and explore. All of it is joint work with my advisor, Ryne Beeson.';
 
 export const projects: Project[] = [
   {
