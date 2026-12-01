@@ -24,6 +24,22 @@ export const intro =
 
 export const projects: Project[] = [
   {
+    id: 'guidance',
+    title: 'Replanning on board',
+    teaser: 'A neural network lets a spacecraft replan its trajectory on its own.',
+    text: [
+      'A spacecraft far from Earth cannot always wait for a new plan from the ground. We train a neural network that predicts, from the spacecraft’s current state, the costates of an optimal path to the target, so the spacecraft can replan on its own.',
+      'In this example, a transfer from a high Earth orbit to a halo orbit near the Moon, the engine fails for a while and the spacecraft coasts off its plan. The network is queried four times, the trajectory is replanned three times, and the spacecraft still arrives.',
+    ],
+    scene: 'guidance',
+    label:
+      'Interactive figure: a spacecraft spirals out from Earth, its engine fails and it coasts off its plan, the network is queried four times, and the spacecraft flies the replanned trajectory to the halo orbit near the Moon.',
+    caption:
+      'After a 1.8-day engine outage, the spacecraft is far off its plan. The network is queried four times: each prediction is refined and flown, and after three replans the spacecraft arrives at the halo orbit. On a wider screen, the panels beside the trajectory show the costates of each query over time.',
+    hint: 'The bar below plays, pauses, and scrubs through the recovery; drag or pinch the view to look closer.',
+    papers: ['graebner2026jgcd'],
+  },
+  {
     id: 'global-search',
     title: 'Turning noise into trajectories',
     teaser: 'A diffusion model generates starting guesses for low-thrust transfers.',
@@ -54,21 +70,5 @@ export const projects: Project[] = [
       'The homotopy parameter h steps the system from Jupiter–Europa (h = 0) to Saturn–Titan (h = 1). For each step, an example transfer between the initial and the target DRO, and the time of flight and fuel use of the feasible MALA samples, with the Pareto-optimal ones.',
     hint: 'Move the slider above the figure to step through the homotopy.',
     papers: ['graebner2026transfer'],
-  },
-  {
-    id: 'guidance',
-    title: 'Replanning on board',
-    teaser: 'A neural network lets a spacecraft replan its trajectory on its own.',
-    text: [
-      'A spacecraft far from Earth cannot always wait for a new plan from the ground. We train a neural network that predicts, from the spacecraft’s current state, the costates of an optimal path to the target, so the spacecraft can replan on its own.',
-      'In this example, a transfer from a high Earth orbit to a halo orbit near the Moon, the engine fails for a while and the spacecraft coasts off its plan. The network is queried four times, the trajectory is replanned three times, and the spacecraft still arrives.',
-    ],
-    scene: 'guidance',
-    label:
-      'Interactive figure: a spacecraft spirals out from Earth, its engine fails and it coasts off its plan, the network is queried four times, and the spacecraft flies the replanned trajectory to the halo orbit near the Moon.',
-    caption:
-      'After a 1.8-day engine outage, the spacecraft is far off its plan. The network is queried four times: each prediction is refined and flown, and after three replans the spacecraft arrives at the halo orbit. On a wider screen, the panels beside the trajectory show the costates of each query over time.',
-    hint: 'The bar below plays, pauses, and scrubs through the recovery; drag or pinch the view to look closer.',
-    papers: ['graebner2026jgcd'],
   },
 ];
