@@ -37,7 +37,9 @@ const papersOf = (keys: string[]) =>
   {
     projects.map((project) => (
       <section class="section project" id={project.id} aria-labelledby={`${project.id}-title`}>
-        <h2 id={`${project.id}-title`}>{project.title}</h2>
+        <div class="section-head">
+          <h2 id={`${project.id}-title`}>{project.title}</h2>
+        </div>
         {project.text.map((paragraph) => (
           <p class="project-text">{paragraph}</p>
         ))}

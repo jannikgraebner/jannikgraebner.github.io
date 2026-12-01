@@ -443,10 +443,9 @@ h3 {
   font-size: var(--fs-4);
 }
 
-/* a short bar in the highlight under the title of each page (and under the projects of the research page, thinner) */
+/* a short bar in the highlight under the title of each page */
 .page-title::after,
-.intro h1::after,
-.project h2::after {
+.intro h1::after {
   content: '';
   display: block;
   width: 2.25rem;
@@ -454,12 +453,6 @@ h3 {
   margin-top: 0.6rem;
   border-radius: 2px;
   background: var(--color-highlight);
-}
-
-.project h2::after {
-  width: 1.75rem;
-  height: 2px;
-  margin-top: 0.5rem;
 }
 
 .lede {
@@ -890,9 +883,9 @@ h3 {
   scroll-margin-top: 1.5rem;
 }
 
-.project h2 {
-  font-size: var(--fs-4);
-  margin-bottom: 0.75rem;
+/* a project's title is a section heading like those of the other pages, a level below the page's title */
+.project .section-head {
+  margin-bottom: 1rem;
 }
 
 .project-text {
