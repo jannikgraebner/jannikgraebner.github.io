@@ -340,14 +340,19 @@ h3 {
   }
 }
 
-/* the theme button shows the moon on a light page and the sun on a dark one. its negative margin puts the edge
-   of the icon, not of the button, at the edge of the text column */
+/* the theme button shows the moon on a light page and the sun on a dark one. its negative margin puts the right
+   end of the drawing, not of the button or of the icon's box, at the edge of the text column, where the menu
+   below ends too: half of what the button is wider than the icon, plus the --blank the drawing leaves at the
+   right of its 24 units (2.6 for the moon, 1.6 for the sun) */
 .theme-toggle {
+  --button: 2.5rem;
+  --icon: 1.2rem;
+  --blank: 2.6;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  margin-right: -0.65rem;
+  width: var(--button);
+  height: var(--button);
+  margin-right: calc((var(--icon) - var(--button)) / 2 - var(--icon) * var(--blank) / 24);
   padding: 0;
   color: var(--color-subtle);
   background: none;
@@ -362,8 +367,8 @@ h3 {
 }
 
 .theme-toggle svg {
-  width: 1.2rem;
-  height: 1.2rem;
+  width: var(--icon);
+  height: var(--icon);
 }
 
 .theme-toggle .icon-sun,
@@ -375,7 +380,15 @@ h3 {
   display: block;
 }
 
+:root[data-theme='dark'] .theme-toggle {
+  --blank: 1.6;
+}
+
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .theme-toggle {
+    --blank: 1.6;
+  }
+
   :root:not([data-theme='light']) .theme-toggle .icon-sun {
     display: block;
   }
