@@ -30,13 +30,14 @@ function loadRuntime(): Promise<void> {
 
 // what the site leaves out of the viewer's own page: the scene's title and the panel headers (the figure has its own
 // heading and caption), and the gutter's color, which the viewer draws over the scene's texts. a scene with inputs
-// keeps them, in a row over the panels. the playback bar and the sliders lose their box and take the site's accent
-// and line colors (global.css, which reach the viewer's shadow root by inheritance) in place of the viewer's orange.
+// keeps them, in a row over the panels. the playback bar and the sliders lose their box and take the site's
+// highlight and line colors (global.css, which reach the viewer's shadow root by inheritance); the focus ring and the
+// gutters keep the accent.
 // on a touch screen a vertical swipe over a panel scrolls the page, while a sideways drag still turns or pans the
 // view and two fingers zoom it
 const css = `
   .root {
-    --accent: var(--color-accent); --accent-hover: var(--color-accent); --accent-press: var(--color-accent);
+    --accent: var(--color-highlight); --accent-hover: var(--color-highlight); --accent-press: var(--color-highlight);
     --accent-tint: var(--color-accent-soft); --accent-2: var(--color-accent); --track: var(--color-line);
   }
   footer { padding: 4px 0 0; }

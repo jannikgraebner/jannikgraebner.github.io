@@ -1,7 +1,10 @@
-/* tokens: a light page with a dark counterpart, ink text, one teal accent. the page follows the
-   system's scheme until the visitor picks one with the button in the header, which sets data-theme on
-   <html> (see the head script in src/layouts/Base.astro). the dark values stand twice below, once for
-   the choice and once for the system, since CSS cannot share them between the two selectors */
+/* tokens: a light page with a dark counterpart, ink text, a teal accent for links and controls, and an
+   orange highlight for small marks (the bars under titles and headings, dots, labels, the current menu item,
+   the award line, the play bars of the figures) that is also the orange of the backdrop. both colours read as
+   text on their page (at least 4.5:1). the page follows the system's scheme until the visitor picks one with
+   the button in the header, which sets data-theme on <html> (see the head script in src/layouts/Base.astro).
+   the dark values stand twice below, once for the choice and once for the system, since CSS cannot share them
+   between the two selectors */
 :root {
   color-scheme: light;
 
@@ -13,12 +16,14 @@
   --color-muted: #6e727c;
   --color-accent: #0e6b6f;
   --color-accent-soft: rgb(14 107 111 / 0.09);
-  --color-award: #8a5a00;
+  --color-highlight: #aa5c35;
+  /* the circle behind the portrait, the deep orange on either page */
+  --portrait-circle: #aa5c35;
   /* the invariant manifolds behind the page (src/lib/backdrop.ts): the orbits, the flights on their stable
      and unstable manifolds, and the strength of the whole drawing */
   --manifold-orbit: #1a1c21;
   --manifold-stable: #0e6b6f;
-  --manifold-unstable: #b4541f;
+  --manifold-unstable: #aa5c35;
   --backdrop-alpha: 0.34;
   --backdrop-under: 0.3;
 
@@ -47,10 +52,10 @@
   --color-muted: #8d929c;
   --color-accent: #5fc4c0;
   --color-accent-soft: rgb(95 196 192 / 0.12);
-  --color-award: #e3b55b;
+  --color-highlight: #e7a87b;
   --manifold-orbit: #e8e9ed;
   --manifold-stable: #5fc4c0;
-  --manifold-unstable: #f0a46b;
+  --manifold-unstable: #e7a87b;
   --backdrop-alpha: 0.45;
 }
 
@@ -66,10 +71,10 @@
     --color-muted: #8d929c;
     --color-accent: #5fc4c0;
     --color-accent-soft: rgb(95 196 192 / 0.12);
-    --color-award: #e3b55b;
+    --color-highlight: #e7a87b;
     --manifold-orbit: #e8e9ed;
     --manifold-stable: #5fc4c0;
-    --manifold-unstable: #f0a46b;
+    --manifold-unstable: #e7a87b;
     --backdrop-alpha: 0.45;
   }
 }
@@ -324,7 +329,7 @@ h3 {
 
 .nav-list a[aria-current='page'] {
   color: var(--color-text);
-  text-decoration: underline 2px var(--color-accent);
+  text-decoration: underline 2px var(--color-highlight);
   text-underline-offset: 0.4em;
 }
 
@@ -420,6 +425,25 @@ h3 {
   font-size: var(--fs-4);
 }
 
+/* a short bar in the highlight under the title of each page (and under the projects of the research page, thinner) */
+.page-title::after,
+.intro h1::after,
+.project h2::after {
+  content: '';
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-top: 0.6rem;
+  border-radius: 2px;
+  background: var(--color-highlight);
+}
+
+.project h2::after {
+  width: 1.75rem;
+  height: 2px;
+  margin-top: 0.5rem;
+}
+
 .lede {
   margin-top: 0.75rem;
   color: var(--color-subtle);
@@ -442,6 +466,9 @@ h3 {
   gap: 0.25rem 1rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--color-line);
+  /* the rule under a section's heading starts with a short stretch in the highlight */
+  background: linear-gradient(var(--color-highlight), var(--color-highlight)) left bottom / 2.5rem 2px no-repeat;
+  background-origin: border-box;
 }
 
 .section-head h2 {
@@ -458,16 +485,20 @@ h3 {
   color: var(--color-accent);
 }
 
+.section-head .count {
+  color: var(--color-highlight);
+}
+
 .tag {
   display: inline-block;
   margin-left: 0.4rem;
   padding: 0 0.5em;
-  border: 1px solid var(--color-line);
+  border: 1px solid color-mix(in srgb, var(--color-highlight) 45%, transparent);
   border-radius: 999px;
   font-size: var(--fs-0);
   font-style: normal;
   line-height: 1.6;
-  color: var(--color-subtle);
+  color: var(--color-highlight);
   white-space: nowrap;
   vertical-align: 0.1em;
 }
@@ -502,26 +533,46 @@ h3 {
   color: inherit;
 }
 
+/* the portrait (see src/pages/index.astro): the person cut out of the edited picture, in front of the circle the page
+   draws where the circle was in the picture (--circle-x, --circle-y, and --circle-w, its diameter, as fractions of
+   the picture), with the hair above it. the circle is --size across, as the round photo was */
 .portrait {
+  --size: 7.5rem;
+  position: relative;
   order: -1;
-  width: 7.5rem;
-  height: 7.5rem;
-  object-fit: cover;
+  width: calc(var(--size) / var(--circle-w));
+  aspect-ratio: var(--picture-ratio);
+}
+
+.portrait::before {
+  content: '';
+  position: absolute;
+  left: var(--circle-x);
+  top: var(--circle-y);
+  width: calc(var(--circle-w) * 100%);
+  aspect-ratio: 1;
   border-radius: 50%;
-  border: 1px solid var(--color-line);
+  background: var(--portrait-circle);
+}
+
+.portrait img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 @media (min-width: 40em) {
   .portrait {
+    --size: 9.5rem;
     order: 0;
-    width: 9.5rem;
-    height: 9.5rem;
   }
 }
 
 /* with the spaces around it, as wide a gap as between the interests */
 .role .sep {
   margin-inline: 0.25rem;
+  color: var(--color-highlight);
 }
 
 /* the logo of the group before its name (public/brand/, see LICENSE), kept on one line with it */
@@ -551,6 +602,7 @@ h3 {
 .interests li:not(:last-child)::after {
   content: '·';
   margin-left: 0.5rem;
+  color: var(--color-highlight);
 }
 
 /* prose, the reading styles for a Markdown body */
@@ -571,6 +623,11 @@ h3 {
 
 .prose ul {
   padding-left: 1.3em;
+}
+
+.prose li::marker,
+.project-papers li::marker {
+  color: var(--color-highlight);
 }
 
 /* publications */
@@ -608,7 +665,7 @@ h3 {
 }
 
 .pub-award {
-  color: var(--color-award);
+  color: var(--color-highlight);
   font-weight: 600;
 }
 
@@ -781,7 +838,7 @@ h3 {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--color-highlight);
 }
 
 .project-papers ul {

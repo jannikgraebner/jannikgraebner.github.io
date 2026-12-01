@@ -50,9 +50,19 @@ npm test
 - `src/data/publications.json`: written by `npm run sync:cv`, never by hand.
 - `src/data/projects.json`: the GitHub repositories on the projects page. The description comes from GitHub
   unless `description` is set here.
-- `src/assets/portrait.jpg`: optional. If the file exists, the home page shows it (`.png`/`.webp` work too).
+- `src/assets/portrait-cutout.webp` and `portrait-cutout.json`: the portrait of the home page, the person cut out of
+  an edited picture (in front of a flat circle, with the hair above it) and where that circle was. The page draws
+  the circle again behind the person, in `--portrait-circle`. To use a new edited picture:
+
+  ```bash
+  node scripts/images/portrait.mjs <picture>
+  ```
+
 - `src/styles/global.css`: the one stylesheet, colour tokens at the top (light and dark, plus
-  the `--manifold-*` colours and `--backdrop-alpha`, the strength of the background drawing).
+  the `--manifold-*` colours and `--backdrop-alpha`, the strength of the background drawing). Teal
+  (`--color-accent`) is for links and controls; orange (`--color-highlight`, the same orange as the backdrop's
+  unstable manifolds) marks small things: the bars under titles and headings, dots and bullets, labels, the
+  current menu item, the award line, and the play bars of the figures.
 - `src/lib/theme.ts`: the light/dark button. The site follows the system until a visitor picks one;
   the choice is kept in `localStorage`, and the head script in `src/layouts/Base.astro` applies it
   before the first paint.
@@ -121,7 +131,7 @@ its texts too, but not below 10 px; it moves legends that would then collide (`w
 below 640 px it stacks the panels (the guidance scene keeps only its trajectory); it gives bodies fixed sizes
 where a scene asks for it (the reverse diffusion, whose Moon would otherwise shrink to a gray dot); and it swaps
 colors that do not read on the dark page. `src/lib/tycho/figure.ts` hides the viewer's title and panel headers,
-draws the playback bar and sliders in the site's accent, lets a vertical swipe or the mouse wheel scroll the page
+draws the playback bar and sliders in the site's orange highlight, lets a vertical swipe or the mouse wheel scroll the page
 over a figure (a sideways drag still turns or pans the view, and a pinch or Ctrl or Cmd with the wheel zooms it),
 and loads the scene again when the theme or the width changes enough. A new scene needs an entry in `specs`
 there, its source in the export script, and a project in `src/data/research.ts`.

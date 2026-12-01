@@ -7,9 +7,19 @@ import { Content as About } from '../content/about.md';
 import publications from '../data/publications.json';
 import { site } from '../data/site';
 
-// a portrait is optional: drop src/assets/portrait.jpg (or .png, .webp) in and it shows
-const portraits = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{jpg,jpeg,png,webp}', { eager: true });
-const portrait = Object.values(portraits)[0]?.default;
+// the portrait, optional: src/assets/portrait-cutout.webp is the person cut out of an edited picture, with the circle
+// that was behind them in portrait-cutout.json (both written by scripts/images/portrait.mjs). the page draws that
+// circle again in --portrait-circle, with the hair above it
+type Circle = { width: number; height: number; cx: number; cy: number; r: number };
+const cutouts = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait-cutout.webp', { eager: true });
+const circles = import.meta.glob<{ default: Circle }>('../assets/portrait-cutout.json', { eager: true });
+const cutout = Object.values(cutouts)[0]?.default;
+const circle = Object.values(circles)[0]?.default;
+// the circle as fractions of the picture, for the CSS of .portrait
+const circleStyle =
+  circle &&
+  `--circle-x: ${((circle.cx - circle.r) / circle.width) * 100}%; --circle-y: ${((circle.cy - circle.r) / circle.height) * 100}%; ` +
+    `--circle-w: ${(2 * circle.r) / circle.width}; --picture-ratio: ${circle.width / circle.height}`;
 
 // the entries the CV marks `selected` in publications.bib, in the order of the publications page
 const selected = publications.filter((pub) => pub.selected);
@@ -31,8 +41,10 @@ const selected = publications.filter((pub) => pub.selected);
       </ul>
     </div>
     {
-      portrait && (
-        <Image class="portrait" src={portrait} alt={site.name} width={304} height={304} densities={[1, 2]} loading="eager" />
+      cutout && circle && (
+        <div class="portrait" style={circleStyle}>
+          <Image src={cutout} alt={site.name} widths={[160, 320, 480]} sizes="(min-width: 40em) 157px, 124px" loading="eager" />
+        </div>
       )
     }
   </section>
