@@ -34,6 +34,22 @@ export function nextStep(value: number, max: number, step: number): number | nul
   return value >= max ? null : Math.min(max, value + (step > 0 ? step : 1));
 }
 
+// holds the scene's clock at the slider's share of its range, of `seconds`, now and whenever the slider moves or the
+// viewer loads the scene anew (the figure's "tycho:load"): the scene then changes with the slider what it keys on its
+// clock, e.g. fades one picture into another. seeking also pauses the clock, which has nothing to play
+export function clockFollows(box: HTMLElement, viewer: HTMLElement & { seek(seconds: number): void }, seconds: number): void {
+  const follow = () => {
+    const input = rangeOf(viewer);
+    if (!input) return;
+    const [min, max] = [Number(input.min), Number(input.max)];
+    viewer.seek(max > min ? ((Number(input.value) - min) / (max - min)) * seconds : 0);
+  };
+  // the slider's events, a visitor's and the pass's alike, reach the viewer's shadow root after the viewer has heard them
+  viewer.shadowRoot?.addEventListener('input', follow);
+  box.addEventListener('tycho:load', follow);
+  follow();
+}
+
 // what counts as the visitor taking over: a press or a key on the figure
 const TAKEOVER = ['pointerdown', 'keydown'] as const;
 // the share of the figure that is in view before the pass starts, and the pause before its first step

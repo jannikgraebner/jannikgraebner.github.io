@@ -4,8 +4,8 @@
 // the pixels its bodies are drawn at: those in public/images/ (scripts/images/bodies.mjs writes them for the ratios of
 // RATIOS, scaled down from NASA's pictures), or, at another ratio, the largest of them scaled down by the browser
 import { picture } from '../backdrop.ts';
-import { replaceBytes } from './container.ts';
-import type { Scene } from './scenes.ts';
+import { withBytes } from './container.ts';
+import { imageOf, type Scene } from './scenes.ts';
 
 // the viewer draws at the screen's pixels per CSS px, up to 2
 export const RATIOS = [1, 2] as const;
@@ -35,7 +35,7 @@ export async function bodyPicture(name: string, size: number, ratio: number): Pr
 }
 
 // the scene's data in which the pictures of the bodies of `sizes` (their diameters in CSS px) are the ones for the
-// ratio. a body of the scene without a picture stays the disc it is
+// ratio: in place of the picture the scene was written with, or, for a body the scene does not have, as imageOf's view
 export async function withBodyPictures(
   data: Uint8Array,
   scene: Scene,
@@ -45,9 +45,9 @@ export async function withBodyPictures(
   const views: Record<string, Uint8Array> = {};
   await Promise.all(
     Object.entries(sizes).map(async ([name, size]) => {
-      const view = scene.bodies?.[name]?.image;
-      if (typeof view === 'string') views[view] = await bodyPicture(name, size, ratio);
+      const view = scene.bodies?.[name]?.image ?? imageOf(name);
+      views[view] = await bodyPicture(name, size, ratio);
     }),
   );
-  return Object.keys(views).length > 0 ? replaceBytes(data, views) : data;
+  return Object.keys(views).length > 0 ? withBytes(data, views) : data;
 }

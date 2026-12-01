@@ -217,6 +217,14 @@ The pass waits while the figure is out of view, ends for good at the first press
 not start for a visitor who prefers reduced motion. The spec's `tune` also rewords the scene for the page: the
 axes in words, one term ("Example transfer") in both panels, and a legend without the one line that needs none.
 
+The moon at the center of that figure is a picture of Europa that turns into one of Titan as the slider moves.
+The scene only draws a dot there; `tune` puts two bodies with pictures in its place, Europa and over it Titan,
+which fades in along the scene's clock. The scene has no use for its clock, so the page gives it one second and
+holds it where the slider is (`clock` in the spec's `slider`, `clockFollows` in `slider.ts`). The pictures are
+NASA's (credits in `LICENSE`): `scripts/images/cutout.mjs <name> <frame> [left|right]` cuts a moon out of a NASA
+frame into `scripts/images/sources/`, and `scripts/images/bodies.mjs` scales it down to the sizes the spec and
+the still give it, as it does the Earth and the Moon.
+
 `src/lib/tycho/figure.ts` hides the viewer's title and panel headers,
 draws the playback bar and sliders in the site's teal highlight, lets a vertical swipe or the mouse wheel scroll the page
 over a figure (a sideways drag still turns or pans the view, and a pinch or Ctrl or Cmd with the wheel zooms it),

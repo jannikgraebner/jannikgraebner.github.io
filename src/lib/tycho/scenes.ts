@@ -38,8 +38,10 @@ export interface SceneSpec {
   // the scene's inputs, e.g. a slider, are shown in a row over the panels
   inputs?: boolean;
   // how the page presents the scene's one slider (./slider.ts): the names of its two ends, shown beside it in place of
-  // its label, and the seconds of the one pass through its steps when the figure comes into view
-  slider?: { ends: [string, string]; sweep: number };
+  // its label, and the seconds of the one pass through its steps when the figure comes into view. with `clock`, the
+  // page also holds the scene's clock, of that many seconds, at the slider's share of its range, so that what the
+  // scene keys on its clock (a fade) follows the slider
+  slider?: { ends: [string, string]; sweep: number; clock?: number };
   // changes to the scene at any width, made before those of the variant (and in the scene's still, ./stills.ts)
   tune?(scene: Scene): void;
   wide?(scene: Scene): void;
@@ -98,6 +100,20 @@ const SPLIT = 0.48;
 const ORBITS_AND_TEXTS: Box = { x: [-0.125, ORBITS.x[1]], y: ORBITS.y };
 // where the title of the fuel axis starts, in px of the slide left of the axis: over the first digit of its numbers
 const FUEL_TITLE_START = -42;
+
+// the view of a scene's data that holds the picture of a body which the page adds to the scene (./bodies.ts puts it
+// there)
+export const imageOf = (name: string) => `bodies/${name}/image`;
+
+// the moon at the origin of the homotopy's frame: Europa at one end of the slider, Titan at the other (Jannik's
+// idea, Dec 2026). the scene, which draws a dot there, gets the two moons as bodies with pictures: Europa's, and over
+// it Titan's, which fades in along the scene's clock. the scene has no use for its clock (one step), so the page
+// gives it SLIDER_CLOCK seconds and holds it where the slider is. Europa shows in full until EUROPA_UNTIL of them
+// and is gone at the end, where Titan alone is left (its picture, with haze at the limb, does not cover Europa's
+// to the last pixel). the moons are far larger than to scale (about 4 px), yet small within the target orbit
+const MOONS = { europa: 14, titan: 14 };
+const SLIDER_CLOCK = 1;
+const EUROPA_UNTIL = 0.7;
 
 // a label of the synodic frame: its text, the point it is at (in the frame's units), its place next to the point (the
 // offset in px of the stage), the color of the scene it takes (the foreground's if none), and the seconds on the
@@ -217,7 +233,8 @@ export const specs: Record<SceneId, SceneSpec> = {
     reference: { wide: 1240, narrow: 600 },
     inputs: true,
     // "Homotopy parameter h" says little by itself: the slider goes from one system to the other
-    slider: { ends: ['Jupiter–Europa', 'Saturn–Titan'], sweep: 6.5 },
+    slider: { ends: ['Jupiter–Europa', 'Saturn–Titan'], sweep: 6.5, clock: SLIDER_CLOCK },
+    bodies: MOONS,
     // the lines take the site's colors, as in the other figures: the orbit the transfer reaches is the page's orange
     // (as the target orbits there), the one it leaves the teal, and the feasible samples the muted gray
     tokens: {
@@ -233,6 +250,18 @@ export const specs: Record<SceneId, SceneSpec> = {
       dark: { '#ec8714': RED.dark, '#6a6aff': '#ffffff' },
     },
     tune(scene) {
+      // the moon's dot gives way to the pictures of the two moons
+      scene.clock = { ...scene.clock, seconds: SLIDER_CLOCK };
+      scene.bodies = { ...scene.bodies };
+      for (const name of Object.keys(MOONS)) scene.bodies[name] = { frame: 'rot', position: [0, 0, 0], image: imageOf(name) };
+      const { layers } = scene.views.transfer;
+      layers.splice(
+        layers.findIndex((layer: Scene) => layer.sets?.set === 'secondary'),
+        1,
+        { kind: 'body', body: 'europa', size: MOONS.europa, opacity: { keys: [[0, 1], [EUROPA_UNTIL, 1], [SLIDER_CLOCK, 0]] } },
+        { kind: 'body', body: 'titan', size: MOONS.titan, opacity: { keys: [[0, 0], [SLIDER_CLOCK, 1]] } },
+      );
+
       const [transferTitle, samplesTitle, transferLegend, samplesLegend] = scene.overlays;
       // the text above the figure says that MALA drew the samples; the panel shows the feasible ones
       samplesTitle.text = 'Feasible samples at this step';

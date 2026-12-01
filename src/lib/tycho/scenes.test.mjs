@@ -14,6 +14,7 @@ import {
   recolor,
   resize,
   scaleOf,
+  imageOf,
   specs,
   textScale,
   tokensOf,
@@ -295,6 +296,33 @@ test('the homotopy says in words what its slider, its axes, and its panels show'
       .map((layer) => [layer.text].flat().map((part) => (typeof part === 'string' ? part : part.sub)).join(''));
     assert.deepEqual(titles.sort(), ['Fuel use \u0394\u{1d45a} [kg]', 'Time of flight \u{1d70f}s [TU]']);
     assert.equal(adapted.controls[0].label, source.controls[0].label);
+  }
+});
+
+test('the homotopy\'s moon is Europa, with Titan fading in over it along the clock that the slider holds', () => {
+  const source = scene('homotopy');
+  assert.equal(source.bodies, undefined, 'the scene now has bodies of its own');
+  const { clock } = specs.homotopy.slider;
+  assert.ok(clock > 0);
+  for (const width of [343, 704]) {
+    const adapted = JSON.parse(adapt('homotopy', source, width, 'dark'));
+    assert.equal(adapted.clock.seconds, clock);
+    const { layers } = adapted.views.transfer;
+    assert.ok(!layers.some((layer) => layer.sets?.set === 'secondary'), 'the moon\'s dot is still drawn');
+    const [europa, titan] = layers.filter((layer) => layer.kind === 'body');
+    assert.deepEqual([europa.body, titan.body], ['europa', 'titan']);
+    // Titan is drawn over Europa, and both where the dot was: before the points of departure and arrival
+    assert.equal(layers.indexOf(titan), layers.indexOf(europa) + 1);
+    assert.ok(layers.indexOf(titan) < layers.findIndex((layer) => layer.kind === 'label'));
+    for (const body of [europa, titan]) {
+      assert.equal(body.size, specs.homotopy.bodies[body.body]);
+      assert.deepEqual(adapted.bodies[body.body], { frame: 'rot', position: [0, 0, 0], image: imageOf(body.body) });
+      const times = body.opacity.keys.map(([at]) => at);
+      assert.deepEqual([times[0], times.at(-1)], [0, clock], 'the fade is not over the whole clock');
+    }
+    // at the first step Europa alone, at the last Titan alone
+    assert.deepEqual([europa.opacity.keys[0][1], titan.opacity.keys[0][1]], [1, 0]);
+    assert.deepEqual([europa.opacity.keys.at(-1)[1], titan.opacity.keys.at(-1)[1]], [0, 1]);
   }
 });
 

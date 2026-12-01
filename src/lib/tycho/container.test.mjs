@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { bytesOf, parse, replaceBytes } from './container.ts';
+import { bytesOf, parse, withBytes } from './container.ts';
 
 const data = (id) => new Uint8Array(readFileSync(new URL(`../../../public/research/${id}.tyd`, import.meta.url)));
 
@@ -21,7 +21,7 @@ test('replaced bytes are read back, and every other view stays where it was', ()
   const before = source.slice();
   const earth = Uint8Array.from({ length: 1001 }, (_, i) => i % 251);
   const moon = Uint8Array.from({ length: 13 }, (_, i) => 255 - i);
-  const made = replaceBytes(source, { 'bodies/earth/image': earth, 'bodies/moon/image': moon });
+  const made = withBytes(source, { 'bodies/earth/image': earth, 'bodies/moon/image': moon });
   assert.deepEqual(source, before, 'the source was changed');
 
   assert.deepEqual(bytesOf(made, 'bodies/earth/image'), earth);
@@ -45,9 +45,15 @@ test('replaced bytes are read back, and every other view stays where it was', ()
   assert.equal((made.length - next.payload.length) % 8, 0);
 });
 
-test('only raw views of bytes that the container holds can be replaced', () => {
-  const source = data('reverse-diffusion');
-  assert.throws(() => replaceBytes(source, { 'bodies/mars/image': new Uint8Array(1) }), /no view/);
-  assert.throws(() => replaceBytes(source, { 'gto/positions': new Uint8Array(1) }), /not raw bytes/);
+test('a view the container lacks is added, and only a view of raw bytes is replaced', () => {
+  // the homotopy's scene has no bodies: the page gives it the pictures of its two moons
+  const source = data('homotopy');
+  const europa = Uint8Array.from({ length: 77 }, (_, i) => i);
+  const made = withBytes(source, { 'bodies/europa/image': europa });
+  assert.deepEqual(bytesOf(made, 'bodies/europa/image'), europa);
+  assert.equal(parse(made).header.views['bodies/europa/image'].offset % 8, 0);
+  assert.deepEqual(parse(made).payload.subarray(0, parse(source).payload.length), parse(source).payload);
+  assert.throws(() => bytesOf(source, 'bodies/europa/image'), /no view/);
+  assert.throws(() => withBytes(data('reverse-diffusion'), { 'gto/positions': new Uint8Array(1) }), /not raw bytes/);
   assert.throws(() => parse(new Uint8Array(16)), /TYCD/);
 });

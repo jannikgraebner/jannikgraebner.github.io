@@ -8,12 +8,13 @@ import { currentTheme } from '../theme';
 import { drawRatio, withBodyPictures } from './bodies';
 import { sitePalette } from './palette';
 import { adapt, colorsOf, scaleOf, specs, tokensOf, variantOf, type Scene, type SceneId, type Theme, type Variant } from './scenes';
-import { nameEnds, sliderCss, sweepOnce } from './slider';
+import { clockFollows, nameEnds, sliderCss, sweepOnce } from './slider';
 
 const RUNTIME = '/vendor/tycho/tycho.js';
 
 interface Viewer extends HTMLElement {
   load(scene: string, data: Uint8Array): Promise<void>;
+  seek(seconds: number): void;
 }
 
 let runtime: Promise<void> | null = null;
@@ -163,13 +164,15 @@ export function mountTychoFigure(box: HTMLElement) {
     }
     viewer = document.createElement('tycho-viewer') as Viewer;
     viewer.setAttribute('lean', '');
-    viewer.setAttribute('autoplay', '');
+    // a scene whose clock the page holds where its slider is has nothing to play
+    if (spec.slider?.clock === undefined) viewer.setAttribute('autoplay', '');
     if (spec.inputs) viewer.dataset.inputs = '';
     if (spec.slider) nameEnds(viewer, spec.slider.ends);
     viewer.setAttribute('aria-label', box.dataset.label ?? '');
     box.append(viewer);
     style(viewer);
     await show();
+    if (spec.slider?.clock !== undefined) clockFollows(box, viewer, spec.slider.clock);
     if (spec.slider) sweepOnce(box, viewer, spec.slider.sweep);
 
     let timer = 0;

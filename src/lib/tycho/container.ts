@@ -46,15 +46,16 @@ export function bytesOf(container: Uint8Array, name: string): Uint8Array {
   return payload.subarray(view.offset, view.offset + view.length);
 }
 
-// a copy of the container in which the listed views (raw views of uint8) hold other bytes. they are added at the end of
-// the payload, and the bytes they replace stay where they were, unused
-export function replaceBytes(container: Uint8Array, views: Record<string, Uint8Array>): Uint8Array {
+// a copy of the container in which the listed views hold these bytes, as raw views of uint8: a view it has (which
+// must be one of raw bytes) holds them in place of its own, another is new. the bytes are added at the end of the
+// payload, and the ones they replace stay where they were, unused
+export function withBytes(container: Uint8Array, views: Record<string, Uint8Array>): Uint8Array {
   const { version, header, payload } = parse(container);
   const next: Header = { ...header, views: { ...header.views } };
   const added: { offset: number; bytes: Uint8Array }[] = [];
   let end = payload.length;
   for (const [name, bytes] of Object.entries(views)) {
-    rawBytes(header, name);
+    if (header.views[name]) rawBytes(header, name);
     const offset = align(end);
     next.views[name] = { dtype: 'uint8', shape: [bytes.length], encoding: 'raw', offset, length: bytes.length };
     added.push({ offset, bytes });

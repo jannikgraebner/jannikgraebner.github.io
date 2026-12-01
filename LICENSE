@@ -27,7 +27,8 @@ https://github.com/beeson-group/slides (MIT, Copyright (c) 2026 Beeson group, Pr
 which in turn ported its engine from Claudio Vestini's site. The license above covers the code of this
 repository and not its content.
 The texts under src/content/ and in the pages, the images under src/assets/ and public/images/
-(except the earth-*.webp and moon-*.webp there, below), the publication data in src/data/publications.json,
+(except the earth-*.webp, moon-*.webp, europa-*.webp, and titan-*.webp there, below), the publication data in
+src/data/publications.json,
 and the documents under public/files/ are the work of Jannik Graebner, and all rights to them are reserved
 unless a file says otherwise.
 
@@ -39,6 +40,16 @@ the Western Hemisphere globe of NASA Earth Observatory's "Blue Marble" (2002),
 https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/;
 the Moon is the full-Moon frame of "Moon Phase and Libration, 2023" by NASA's Scientific Visualization
 Studio, https://svs.gsfc.nasa.gov/5048.
+
+public/images/europa-*.webp and public/images/titan-*.webp, the moon at the center of the transfer-learning
+figure, and scripts/images/sources/europa.png and titan.png, which they are scaled down from, are NASA/JPL
+imagery, cut out of its black background by scripts/images/cutout.mjs. They are used with the credit lines of
+their pages, as JPL's image use policy asks (https://www.jpl.nasa.gov/jpl-image-use-policy/). Europa is the
+natural-color view, the left one, of "Natural and False Color Views of Europa" (PIA00502), taken by the Galileo
+spacecraft, credit NASA/JPL/DLR,
+https://science.nasa.gov/photojournal/pj-natural-and-false-color-views-of-europa; Titan is "Hazy Orange Orb"
+(PIA14602), taken by the Cassini spacecraft, credit NASA/JPL-Caltech/Space Science Institute,
+https://science.nasa.gov/photojournal/hazy-orange-orb.
 
 public/vendor/tycho/ is the TyCHO runtime of the Beeson Group (https://github.com/beeson-group/tycho),
 under the Apache License 2.0, with its own LICENSE, NOTICE, AUTHORS, and THIRD_PARTY_NOTICES.md there.

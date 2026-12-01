@@ -13,7 +13,8 @@ test('a still is one panel of its scene, without texts, where the still says', (
     const source = scene(id);
     assert.ok(source.initial.panels[still.panel], `${id}: the scene has no panel ${still.panel}`);
     if (still.at !== undefined) {
-      const { seconds, keys } = source.clock;
+      // the clock of the still's scene, which the page may have given its seconds (the homotopy's)
+      const { seconds, keys } = JSON.parse(stillScene(id, source, 'light')).clock;
       assert.ok(still.at >= 0 && still.at <= (seconds ?? keys.at(-1)[0]), `${id}: ${still.at} s is not on the clock`);
     }
     for (const variable of Object.keys(still.variables ?? {})) {

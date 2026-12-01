@@ -40,7 +40,15 @@ export const stills: Record<SceneId, Still> = {
     window: { width: 1.95, center: [0.27, -0.105] },
   },
   // the example transfer halfway from Jupiter-Europa to Saturn-Titan, centered on the moon
-  homotopy: { panel: 'left', variables: { h: 0.5 }, scale: 0.6, window: { width: 0.39, center: [0, 0] } },
+  // (the moon is Europa turning into Titan: the scene's clock stands where the slider is, ./scenes.ts)
+  homotopy: {
+    panel: 'left',
+    variables: { h: 0.5 },
+    at: 0.5,
+    scale: 0.6,
+    bodies: { europa: 9, titan: 9 },
+    window: { width: 0.39, center: [0, 0] },
+  },
   // the flights of the two methods the scene starts with, once the network with refinement has arrived
   guidance: {
     panel: 'flights',
