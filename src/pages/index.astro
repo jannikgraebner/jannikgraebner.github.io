@@ -1,4 +1,5 @@
 ---
+import { statSync } from 'node:fs';
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
@@ -27,7 +28,16 @@ const circleStyle =
 // the still of a project's figure for its teaser, one for the light and one for the dark page (written by
 // scripts/research/stills.mjs); a project without them gets a teaser without a picture
 const stills = import.meta.glob<{ default: ImageMetadata }>('../assets/research/*.webp', { eager: true });
-const stillOf = (scene: SceneId, theme: Theme) => stills[`../assets/research/${picture(scene, theme)}`]?.default;
+// on the dev server a picture's address does not change with its file (on the built site it carries a hash of the
+// content), so a browser that has kept a still would go on showing it once it is drawn again. there, the time the file
+// was written goes into the address, and a still that is drawn again is a new picture to every browser
+const stillOf = (scene: SceneId, theme: Theme) => {
+  const path = `../assets/research/${picture(scene, theme)}`;
+  const still = stills[path]?.default;
+  if (!still || !import.meta.env.DEV) return still;
+  const written = Math.round(statSync(new URL(path, import.meta.url)).mtimeMs);
+  return { ...still, src: `${still.src}${still.src.includes('?') ? '&' : '?'}t=${written}` };
+};
 
 // the entries the CV marks `selected` in publications.bib, in the order of the publications page
 const selected = publications.filter((pub) => pub.selected);
