@@ -25,7 +25,7 @@ export const intro =
 export const projects: Project[] = [
   {
     id: 'guidance',
-    title: 'Replanning on board',
+    title: 'Autonomous spacecraft guidance',
     teaser: 'A neural network lets a spacecraft replan its trajectory on its own.',
     text: [
       'A spacecraft far from Earth cannot always wait for a new plan from the ground. We train a neural network that predicts, from the spacecraft’s current state, the costates of an optimal path to the target, so the spacecraft can replan on its own.',
@@ -41,7 +41,7 @@ export const projects: Project[] = [
   },
   {
     id: 'global-search',
-    title: 'Turning noise into trajectories',
+    title: 'Global search with diffusion models',
     teaser: 'A diffusion model generates starting guesses for low-thrust transfers.',
     text: [
       'Designing a low-thrust transfer means solving an optimal-control problem, and the solver converges only from a good starting guess. With the indirect method, that guess is a handful of numbers, the initial costates, and the problem has many local solutions.',
@@ -57,7 +57,7 @@ export const projects: Project[] = [
   },
   {
     id: 'transfer-learning',
-    title: 'Carrying a model to a new system',
+    title: 'Transfer learning with MCMC',
     teaser: 'A model trained at Jupiter’s moon Europa is carried over to Saturn’s moon Titan.',
     text: [
       'A diffusion model only knows the problem it was trained on. Here, a model trained on low-thrust transfers between two distant retrograde orbits (DROs) around Jupiter’s moon Europa is carried over to the same kind of transfer at Saturn’s moon Titan.',
