@@ -43,7 +43,7 @@ const papersOf = (keys: string[]) =>
         ))}
         <TychoFigure project={project} />
         <div class="project-papers">
-          <h3>Papers</h3>
+          <h3>{project.papers.length === 1 ? 'Paper' : 'Papers'}</h3>
           <ul>
             {papersOf(project.papers).map((paper) => (
               <li>

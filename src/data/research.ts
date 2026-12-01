@@ -13,12 +13,14 @@ export interface Project {
   label: string;
   caption: string;
   hint: string;
+  // its main papers: the journal article, not the conference paper it grew out of, and a conference paper only
+  // where it adds a method the text describes. the publications page has all of them
   papers: string[];
   code?: { label: string; href: string };
 }
 
 export const intro =
-  'I work on methods that bring together optimal control and generative machine learning to design spacecraft trajectories. Here are three projects, each with a figure made from our results that you can play, pause, and explore. All of it is joint work with my advisor Ryne Beeson and, in places, with labmates.';
+  'I work on methods that bring together optimal control and machine learning to design spacecraft trajectories. Here are three projects, each with a figure made from our results that you can play, pause, and explore. All of it is joint work with my advisor Ryne Beeson and, in places, with labmates.';
 
 export const projects: Project[] = [
   {
@@ -35,7 +37,7 @@ export const projects: Project[] = [
     caption:
       'One sample of the diffusion model as its noise is removed, from n = 1000 to 0. Its trajectory is drawn in the Earth–Moon rotating frame, with the GTO spiral in blue, the halo orbit in purple, and the stable manifold of the halo in orange. Alongside are 1,500 samples in the space of the first three principal components of the costates; the red point is the sample whose trajectory is shown.',
     hint: 'Drag the cloud of samples to turn it. The bar below plays, pauses, and scrubs through the process.',
-    papers: ['graebner2025globaljas', 'graebner2025global', 'graebner2024learning'],
+    papers: ['graebner2025globaljas'],
   },
   {
     id: 'transfer-learning',
@@ -51,7 +53,7 @@ export const projects: Project[] = [
     caption:
       'The homotopy parameter h steps the system from Jupiter–Europa (h = 0) to Saturn–Titan (h = 1). For each step, an example transfer between the initial and the target DRO, and the time of flight and fuel use of the feasible MALA samples, with the Pareto-optimal ones.',
     hint: 'Move the slider above the figure to step through the homotopy.',
-    papers: ['graebner2026transfer', 'graebner2026gradient', 'graebner2025selfsupervised'],
+    papers: ['graebner2026transfer', 'graebner2026gradient'],
   },
   {
     id: 'guidance',
@@ -67,6 +69,6 @@ export const projects: Project[] = [
     caption:
       'After a 1.8-day engine outage, the spacecraft is far off its plan. The network is queried four times: each prediction is refined and flown, and after three replans the spacecraft arrives at the halo orbit. On a wider screen, the panels beside the trajectory show the costates of each query over time.',
     hint: 'The bar below plays, pauses, and scrubs through the recovery; drag or pinch the view to look closer.',
-    papers: ['graebner2026jgcd', 'graebner2027neural'],
+    papers: ['graebner2026jgcd'],
   },
 ];
