@@ -26,7 +26,7 @@ export const projects: Project[] = [
   {
     id: 'guidance',
     title: 'Autonomous spacecraft guidance',
-    teaser: 'A neural network lets a spacecraft replan its trajectory on its own.',
+    teaser: 'A neural network is used to replan a trajectory on board after a thruster outage.',
     text: [
       'A spacecraft far from Earth cannot always wait for a new plan from the ground. We train a neural network that predicts, from the spacecraft’s current state, the costates of an optimal path to the target, so the spacecraft can replan on its own.',
       'The costates are seven numbers that fix the rest of the flight: they give the direction of thrust at every moment and, through the switching function, whether the engine fires or the spacecraft coasts. Small errors in them grow quickly, so the spacecraft queries the network again at regular intervals, and corrects each prediction with a few steps of a differential corrector before it flies on.',
@@ -42,7 +42,7 @@ export const projects: Project[] = [
   {
     id: 'global-search',
     title: 'Global search with diffusion models',
-    teaser: 'A diffusion model generates starting guesses for low-thrust transfers.',
+    teaser: 'A diffusion model generates many initial guesses at once for low-thrust transfers.',
     text: [
       'Designing a low-thrust transfer means solving an optimal-control problem, and the solver converges only from a good starting guess. With the indirect method, that guess is a handful of numbers, the initial costates, and the problem has many local solutions.',
       'We train a diffusion model on many previously solved transfers, so that it can generate good guesses for a new problem, many at once. The example is a transfer from a geostationary transfer orbit (GTO) to a halo orbit near the Moon. The animation follows one sample as its noise is removed: its trajectory, and next to it the costates of 1,500 samples, with that sample in red.',
@@ -56,7 +56,7 @@ export const projects: Project[] = [
   {
     id: 'transfer-learning',
     title: 'Transfer learning with MCMC',
-    teaser: 'A model trained at Jupiter’s moon Europa is carried over to Saturn’s moon Titan.',
+    teaser: 'A model trained in the Jupiter–Europa system is carried over to Saturn–Titan.',
     text: [
       'A diffusion model only knows the problem it was trained on. Here, a model trained on low-thrust transfers between two distant retrograde orbits (DROs) around Jupiter’s moon Europa is carried over to the same kind of transfer at Saturn’s moon Titan.',
       'The mass ratio of the system is changed in small steps by a homotopy parameter h, from Jupiter–Europa (h = 0) to Saturn–Titan (h = 1). At each step, gradient-based MCMC sampling (MALA) moves the samples to the new dynamics, and the model is then fine-tuned on the result. For each step, the figure shows an example transfer between the initial and the target DRO, and the time of flight and fuel use of the feasible samples, with the Pareto-optimal ones.',
