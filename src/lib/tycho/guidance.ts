@@ -33,9 +33,11 @@ export interface Method {
   // how far from the target orbit the method ends, and whether that is within the tolerance
   error: number;
   arrives: boolean;
-  // for a method that arrives: the fuel it adds, in percent of the nominal plan's fuel, and when it arrives
+  // for a method that arrives: the fuel it adds, in percent of the nominal plan's fuel, when it arrives, and how
+  // much of its fuel it has burned by each day of its flight, from 0 to 1
   fuel?: number;
   arrival?: { at: number; day: number };
+  burn?: Curve;
 }
 
 // the page shows the scene's methods but the network without refinement, and calls the one with it by this name
@@ -71,6 +73,14 @@ export const dayAt = (clock: Guidance['clock'], at: number) => interpolate(clock
 // the switching function of a curve at a day
 export const valueAt = (curve: Curve, day: number) => interpolate(curve, day);
 
+// how far the bar of a method's added fuel is filled at a day, from 0 to 1: the share of its fuel it has burned by
+// then (nothing before its flight starts, all of it from its arrival on)
+export function burnedAt(method: Pick<Method, 'burn'>, day: number): number {
+  const { burn } = method;
+  if (!burn || day <= burn[0][0]) return 0;
+  return Math.min(1, Math.max(0, interpolate(burn, day)));
+}
+
 // the index of the latest query at a time on the clock, -1 before the first
 export function queryAt(queries: Guidance['queries'], at: number): number {
   let latest = -1;
@@ -102,7 +112,8 @@ export function glow(phase: number | null, place: number, layers = LAYERS.length
   return Number((near * near * (3 - 2 * near) * fade).toFixed(3));
 }
 
-// what the plot spans: the whole days of the scene's clock across, and from the lowest to the highest switching
+// what the plot spans: across, the days up to the end of its longer curve, the nominal plan's (the scene's clock
+// runs on for the slower methods, which the plot does not show); and from the lowest to the highest switching
 // function of its curves, with some room. zero is within, but not in the middle: the flight is mostly above it
 export interface Scales {
   days: number;
@@ -110,11 +121,12 @@ export interface Scales {
   bottom: number;
 }
 
-export function scales(data: Pick<Guidance, 'clock' | 'flown' | 'nominal'>): Scales {
-  const values = [data.flown, data.nominal].flatMap((curve) => curve.map(([, value]) => value));
+export function scales(data: Pick<Guidance, 'flown' | 'nominal'>): Scales {
+  const curves = [data.flown, data.nominal];
+  const values = curves.flatMap((curve) => curve.map(([, value]) => value));
   const [low, high] = [Math.min(0, ...values), Math.max(0, ...values)];
   const room = 0.1 * (high - low);
-  return { days: Math.ceil(data.clock[data.clock.length - 1][1]), top: high + room, bottom: low - room };
+  return { days: Math.max(...curves.map((curve) => curve[curve.length - 1][0])), top: high + room, bottom: low - room };
 }
 
 // where a value is in the plot, from 0 at its top to 1 at its bottom

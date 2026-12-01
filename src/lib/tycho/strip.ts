@@ -1,10 +1,10 @@
 // moves the strip of the guidance figure (src/components/GuidanceStrip.astro) with the clock of the figure's viewer:
 // while the figure is in view, it reads the viewer's time on every frame and, when the time has changed, draws the
 // flight of the guidance network up to there (the flown part of its switching function, the spacecraft on it, and the
-// queries so far), lights the network if a query is being answered, says where the flight stands, and shows the fuel
-// of the methods that have arrived. it follows the viewer whether it plays, is paused, or is scrubbed
+// queries so far), lights the network if a query is being answered, says where the flight stands, and fills the bars
+// of the added fuel as their methods burn it. it follows the viewer whether it plays, is paused, or is scrubbed
 import raw from '../../data/guidance.json';
-import { dayAt, depth, glow, LAYERS, methodsOf, pulseAt, queryAt, scales, valueAt, type Guidance } from './guidance';
+import { burnedAt, dayAt, depth, glow, LAYERS, methodsOf, pulseAt, queryAt, scales, valueAt, type Guidance } from './guidance';
 
 const data = raw as unknown as Guidance;
 const scale = scales(data);
@@ -24,9 +24,9 @@ export function mountGuidanceStrip(strip: HTMLElement) {
   const marks = [...strip.querySelectorAll<HTMLElement>('[data-mark]')];
   const { outage, arrival } = data;
   // the bar of each method that arrives, with the second on the clock at which it does
-  const fuels = methodsOf(data).flatMap(({ id, arrival: end }) => {
-    const bar = strip.querySelector<HTMLElement>(`[data-fuel="${id}"]`);
-    return bar && end ? [{ bar, at: end.at }] : [];
+  const fuels = methodsOf(data).flatMap((method) => {
+    const bar = strip.querySelector<HTMLElement>(`[data-fuel="${method.id}"]`);
+    return bar && method.arrival ? [{ bar, method, at: method.arrival.at }] : [];
   });
 
   const draw = (at: number) => {
@@ -41,7 +41,10 @@ export function mountGuidanceStrip(strip: HTMLElement) {
     craft.style.left = percent(day / days);
     craft.style.top = percent(depth(scale, valueAt(data.flown, day)));
     marks.forEach((mark, k) => mark.classList.toggle('on', k <= latest));
-    for (const fuel of fuels) fuel.bar.classList.toggle('on', at >= fuel.at);
+    for (const fuel of fuels) {
+      fuel.bar.style.setProperty('--fill', burnedAt(fuel.method, now).toFixed(4));
+      fuel.bar.classList.toggle('on', at >= fuel.at);
+    }
 
     const phase = pulseAt(data.queries, at);
     LAYERS.forEach((_, layer) => {

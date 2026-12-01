@@ -75,7 +75,7 @@ const LIGHTER = 0.8;
 // the L2 halo orbit, and every method's flight), and the share of a wide stage's width that the page's fuel takes
 // beside them (GuidanceStrip.astro has the same share)
 const FLIGHTS: Box = { x: [-0.54, 1.22], y: [-0.46, 0.41] };
-export const BESIDE = 0.27;
+export const BESIDE = 0.2;
 
 // the part of the synodic frame that the reverse diffusion shows: the manifold, the Moon, and nine in ten of the
 // trajectories fit into it (the scene's own window holds every trajectory, and leaves the drawing small). its width in
@@ -301,9 +301,9 @@ export const specs: Record<SceneId, SceneSpec> = {
   // (src/components/GuidanceStrip.astro), the fuel that the arriving methods add, the network, and the switching
   // function
   guidance: {
-    ratio: { wide: 0.605, narrow: 1.46 },
+    ratio: { wide: 0.64, narrow: 1.46 },
     reference: { wide: 1280, narrow: 620 },
-    strip: { wide: 0.39, narrow: 0.64 },
+    strip: { wide: 0.365, narrow: 0.64 },
     bodies: { earth: 16, moon: 8 },
     // what sets the scene takes the page's muted gray (the initial orbit, the nominal plan, the outage coast, the
     // libration points), and the flight of the guidance network the page's teal

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { area, burns, dayAt, depth, glow, LAYERS, LEFT_OUT, line, methodsOf, PULSE, pulseAt, queryAt, scales, valueAt } from './guidance.ts';
+import { area, burnedAt, burns, dayAt, depth, glow, LAYERS, LEFT_OUT, line, methodsOf, PULSE, pulseAt, queryAt, scales, valueAt } from './guidance.ts';
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const data = read('../../data/guidance.json');
@@ -42,7 +42,19 @@ test('the page shows the scene\'s methods but the ones it leaves out, and the fu
     assert.ok(method.fuel > 0 && method.fuel < 100, `${method.id} adds ${method.fuel} %`);
     assert.ok(method.arrival.at > data.handover && method.arrival.at <= data.duration);
     assert.ok(Math.abs(dayAt(data.clock, method.arrival.at) - method.arrival.day) < 2e-3);
+    // its bar fills from the end of the outage to its arrival, and never empties
+    const { burn } = method;
+    assert.deepEqual(burn[0], [data.outage.to, 0]);
+    assert.deepEqual(burn.at(-1), [method.arrival.day, 1]);
+    for (let i = 1; i < burn.length; i++) assert.ok(burn[i][0] > burn[i - 1][0] && burn[i][1] >= burn[i - 1][1]);
+    assert.equal(burnedAt(method, 0), 0);
+    assert.equal(burnedAt(method, data.outage.to), 0);
+    assert.equal(burnedAt(method, method.arrival.day), 1);
+    assert.equal(burnedAt(method, method.arrival.day + 5), 1);
+    const half = burnedAt(method, (data.outage.to + method.arrival.day) / 2);
+    assert.ok(half > 0 && half < 1);
   }
+  assert.equal(burnedAt({}, 10), 0);
   // the strip follows the first method, the guidance network
   assert.deepEqual(methods[0].arrival, data.arrival);
   // what the page's text says: two methods arrive, and the network adds half the fuel of the other
@@ -92,10 +104,11 @@ test('the pulse runs from the inputs of the network to its outputs and goes out'
   }
 });
 
-test('the plot holds both curves over the whole clock, and the engine fires where the flight is positive', () => {
+test('the plot holds both curves and ends with the nominal plan, and the engine fires where the flight is positive', () => {
   const scale = scales(data);
   const { days, top, bottom } = scale;
-  assert.ok(Number.isInteger(days) && days >= data.clock.at(-1)[1]);
+  assert.equal(days, data.nominal.at(-1)[0]);
+  assert.ok(days >= data.arrival.day);
   assert.ok(bottom < 0 && top > 0);
   for (const curve of [data.flown, data.nominal]) {
     for (const [day, value] of curve) assert.ok(day <= days && value < top && value > bottom);

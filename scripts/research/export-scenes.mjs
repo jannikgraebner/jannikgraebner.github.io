@@ -122,11 +122,22 @@ for (const [id, source] of Object.entries(sources)) {
     const end = cache[keys.time].data.at(-1);
     const entry = { id: variable, label, on: scene.variables[variable].default === true, error: round(error, 4), arrives: error <= meta.tolerance };
     if (!entry.arrives) return entry;
+    // the mass of the spacecraft along the flight, which only falls: what it has burned at each time, as a share of
+    // what it burns in all
+    const time = cache[keys.time].data;
+    const mass = cache[keys.time.replace(/_time$/, '_fuel')]?.data;
+    if (!mass || mass.length !== time.length) throw new Error(`export-scenes: the cache has no fuel along the flight of ${variable}`);
+    const burned = mass[0] - mass.at(-1);
+    const burn = [];
+    Array.from(time, (t, i) => [round(t * days, 3), round((mass[0] - mass[i]) / burned, 4)]).forEach((sample) => {
+      if (burn.length === 0 || sample[0] > burn.at(-1)[0]) burn.push(sample);
+    });
     return {
       ...entry,
       // percent of the nominal plan's fuel
       fuel: round((100 * (meta.fuel[keys.fuel] - meta.nominal_fuel_remaining)) / nominalTotal, 1),
       arrival: { at: round(secondsAt(end), 3), day: round(end * days, 3) },
+      burn: burn.filter((_, i) => i % 3 === 0 || i === burn.length - 1),
     };
   };
   const guidance = {
