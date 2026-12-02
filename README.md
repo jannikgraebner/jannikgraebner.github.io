@@ -130,8 +130,10 @@ export const papers: Record<string, Version> = {
   page. On the research page a paper's title links its DOI or arXiv page, and its PDF only when it has neither.
 - Which version may be posted on a personal website, and from when, is up to the publisher: see its
   self-archiving policy ([Sherpa Romeo](https://v2.sherpa.ac.uk/romeo/) collects them). Some ask for a statement
-  on the first page of an accepted manuscript that points to the published version. The repository is public and
-  keeps every file in its history, so commit a PDF only once it may be posted.
+  on the first page of an accepted manuscript that points to the published version: `scripts/papers/add-cover.sh`
+  puts such a statement, typeset from a LaTeX file, on a cover page before the paper and keeps the paper's links
+  (as for `graebner2025globaljas`, with `scripts/papers/graebner2025globaljas-cover.tex`). The repository is public
+  and keeps every file in its history, so commit a PDF only once it may be posted.
 - The build and `npm test` stop when the list and the folder disagree: a listed paper without its file, or
   without its key in `src/data/publications.json` (a key renamed in `publications.bib` needs `npm run sync:cv`),
   or a file in `public/papers/` that is not listed, which the site would serve all the same, unlinked.
