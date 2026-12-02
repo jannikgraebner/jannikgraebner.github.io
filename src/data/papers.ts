@@ -14,8 +14,10 @@ import type { Version } from '../lib/papers';
 // the arXiv versions: 2611.29100v1 (the manuscript submitted to JGCD), 2512.08705v1, 2510.02527v1 (the
 // extended version of AAS 25-634, under the conference paper's title), and 2410.02976v2. the accepted
 // manuscript of the 2025 JAS article is arXiv 2501.07005v2 behind a cover page with Springer Nature's
-// statement (scripts/papers/add-cover.sh with scripts/papers/graebner2025globaljas-cover.tex)
+// statement (scripts/papers/add-cover.sh with scripts/papers/graebner2025globaljas-cover.tex). the 2026 JAS
+// article is arXiv 2605.09125v2, the text submitted to the journal (v2 only adds the publication details)
 export const papers: Record<string, Version> = {
+  graebner2026transfer: 'preprint',
   graebner2025globaljas: 'accepted',
   graebner2026jgcd: 'preprint',
   graebner2026gradient: 'preprint',
