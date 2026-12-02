@@ -148,7 +148,12 @@
     "date": "2027-01-01",
     "status": "accepted",
     "award": null,
-    "links": []
+    "links": [
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2611.29100"
+      }
+    ]
   },
   {
     "key": "elango2026comparative",
