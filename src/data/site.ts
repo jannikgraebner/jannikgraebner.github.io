@@ -16,11 +16,11 @@ export const site = {
 };
 
 // the icons in the header (src/components/Social.astro, which has an icon for each label) and the profiles
-// in the page metadata
+// in the page metadata. the GitHub profile is left out (Jannik, Dec 2026): it has little to show, and the projects
+// page links the group's repositories. Social.astro keeps its icon for the day it comes back
 export const links = [
   { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=hnNIxEYAAAAJ' },
   { label: 'ORCID', href: 'https://orcid.org/0009-0003-2497-124X' },
-  { label: 'GitHub', href: 'https://github.com/jannikgraebner' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jannik-gr%C3%A4bner-18858b232/' },
   { label: 'Email', href: 'mailto:jg3607@princeton.edu' },
 ];
