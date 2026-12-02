@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Publication from '../components/Publication.astro';
 import publications from '../data/publications.json';
-import { links, site } from '../data/site';
+import { site } from '../data/site';
 
 // the kinds are the keywords of publications.bib, and scripts/sync-cv.mjs already sorts within each
 const groups = [
@@ -12,16 +12,10 @@ const groups = [
 ]
   .map((group) => ({ ...group, items: publications.filter((pub) => pub.kind === group.kind) }))
   .filter((group) => group.items.length > 0);
-
-const orcid = links.find((link) => link.label === 'ORCID');
 ---
 
 <Base title="Publications" description={`Journal articles and conference papers by ${site.name}.`}>
   <h1 class="page-title">Publications</h1>
-  <p class="lede">
-    {publications.filter((pub) => pub.kind !== 'review').length} papers and {groups.find((g) => g.kind === 'review')?.items.length ?? 0} manuscripts
-    under review, newest first. My name is in bold.{orcid && <> Also on <a href={orcid.href}>ORCID</a>.</>}
-  </p>
   {
     groups.map((group) => (
       <section class="section" aria-labelledby={group.kind}>
