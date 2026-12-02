@@ -108,9 +108,15 @@ npm run sync:cv
 
 It reads `publications.bib` into `src/data/publications.json` (journal / review / conference from the
 `keywords`, `selected` entries on the home page, `author+an = {N=me}` in bold) and copies
-`build/cv-academic/cv-academic.pdf` to `public/files/CV.pdf`. Run `bash scripts/check.sh` in the CV
-repository first so the PDF is current. `CV_VARIANT=main npm run sync:cv` publishes another variant (the full master),
-and `CV_REPO=...` points to the CV repository elsewhere. Commit both files afterwards; CI never runs the sync.
+`build/cv-web/cv-web.pdf` to `public/files/CV.pdf`. Run `bash scripts/check.sh` in the CV repository first so
+the PDF is current. `CV_REPO=...` points to the CV repository elsewhere. Commit both files afterwards; CI never
+runs the sync.
+
+The published CV shows no phone number, since the site is public and search engines read the PDF: `cv-web.tex`
+in the CV repository is the academic CV without it (`\cvset{phone}{}`). The sync refuses a PDF in which it finds
+a phone number (`scripts/cv-phone.mjs`, which needs `pdftotext`: `brew install poppler`), and `npm test` checks
+the committed `CV.pdf` the same way. `CV_VARIANT=<wrapper>` publishes another variant, once that wrapper leaves
+the number out as well.
 
 ## Paper PDFs
 
