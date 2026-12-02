@@ -32,6 +32,9 @@ src/data/publications.json,
 and the documents under public/files/ are the work of Jannik Graebner, and all rights to them are reserved
 unless a file says otherwise.
 
+The papers under public/papers/ are not covered by the license above either: each is the work of its
+authors, and its copyright lies with them or with its publisher.
+
 public/images/earth-*.webp and public/images/moon-*.webp, the Earth and the Moon of the background and of the
 research figures, are NASA
 imagery in the public domain, cut out of their black backgrounds and scaled down by

@@ -1,10 +1,15 @@
 ---
 // one entry of src/data/publications.json, written by scripts/sync-cv.mjs from the CV's publications.bib.
-// the bib spells the name "Graebner" as in the bylines, and the site shows its own spelling instead
+// the bib spells the name "Graebner" as in the bylines, and the site shows its own spelling instead. a paper
+// with a full text in src/data/papers.ts links its PDF first
+import { papers } from '../data/papers';
+import publications from '../data/publications.json';
 import { site } from '../data/site';
+import { readPdfs } from '../lib/papers';
 
 interface Props {
   pub: {
+    key: string;
     title: string;
     authors: { name: string; me: boolean }[];
     venue: string;
@@ -19,6 +24,8 @@ interface Props {
 const { pub } = Astro.props;
 // a submitted manuscript names its journal in the venue ("Submitted to ..."), hence no second tag
 const status = pub.status === 'accepted' ? 'Accepted' : null;
+const pdf = readPdfs(papers, publications.map((p) => p.key)).get(pub.key);
+const links = [...(pdf ? [pdf] : []), ...pub.links.map((link) => ({ ...link, note: null }))];
 ---
 
 <li class="pub">
@@ -39,10 +46,13 @@ const status = pub.status === 'accepted' ? 'Accepted' : null;
   </p>
   {pub.award && <p class="pub-award">{pub.award}</p>}
   {
-    pub.links.length > 0 && (
+    links.length > 0 && (
       <p class="pub-links">
-        {pub.links.map((link) => (
-          <a href={link.url}>{link.label}</a>
+        {links.map((link) => (
+          <a href={link.url} type={link === pdf ? 'application/pdf' : undefined}>
+            {link.label}
+            {link.note && <span class="pub-link-note"> ({link.note})</span>}
+          </a>
         ))}
       </p>
     )

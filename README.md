@@ -48,6 +48,8 @@ npm test
 - `src/content/about.md`: the about text on the home page.
 - `src/data/site.ts`: name, title line, research interests, and the profile and email links of the header.
 - `src/data/publications.json`: written by `npm run sync:cv`, never by hand.
+- `src/data/papers.ts` and `public/papers/`: the full texts of the papers that the site serves itself (see
+  [Paper PDFs](#paper-pdfs)).
 - `src/data/projects.json`: the GitHub repositories on the projects page. The description comes from GitHub
   unless `description` is set here.
 - `src/assets/portrait-cutout.webp` and `portrait-cutout.json`: the portrait of the home page, the person cut out of
@@ -109,6 +111,32 @@ It reads `publications.bib` into `src/data/publications.json` (journal / review 
 `build/cv-academic/cv-academic.pdf` to `public/files/CV.pdf`. Run `bash scripts/check.sh` in the CV
 repository first so the PDF is current. `CV_VARIANT=main npm run sync:cv` publishes another variant (the full master),
 and `CV_REPO=...` points to the CV repository elsewhere. Commit both files afterwards; CI never runs the sync.
+
+## Paper PDFs
+
+The publication list links a paper's full text when the site has one: `public/papers/<key>.pdf`, named by the
+paper's key in `publications.bib`, at https://jannikgraebner.github.io/papers/<key>.pdf. To add one, put the file
+there and list it in `src/data/papers.ts` with its version:
+
+```ts
+export const papers: Record<string, Version> = {
+  graebner2025globaljas: 'accepted',
+};
+```
+
+- `preprint`, the manuscript as submitted, shows as "PDF (preprint)"; `accepted`, the accepted manuscript (after
+  peer review, before the publisher's copyediting and typesetting), as "PDF (accepted manuscript)"; `published`,
+  the publisher's version, as "PDF". The link comes before DOI and arXiv, on the publications page and the home
+  page. On the research page a paper's title links its DOI or arXiv page, and its PDF only when it has neither.
+- Which version may be posted on a personal website, and from when, is up to the publisher: see its
+  self-archiving policy ([Sherpa Romeo](https://v2.sherpa.ac.uk/romeo/) collects them). Some ask for a statement
+  on the first page of an accepted manuscript that points to the published version. The repository is public and
+  keeps every file in its history, so commit a PDF only once it may be posted.
+- The build and `npm test` stop when the list and the folder disagree: a listed paper without its file, or
+  without its key in `src/data/publications.json` (a key renamed in `publications.bib` needs `npm run sync:cv`),
+  or a file in `public/papers/` that is not listed, which the site would serve all the same, unlinked.
+- When a paper moves on (accepted, published), replace its file with the newer version if that may be posted,
+  and change its `version`.
 
 ## Research page
 

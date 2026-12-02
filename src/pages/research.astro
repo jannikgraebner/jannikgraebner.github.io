@@ -1,17 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import TychoFigure from '../components/TychoFigure.astro';
+import { papers } from '../data/papers';
 import publications from '../data/publications.json';
 import { intro, projects } from '../data/research';
 import { site } from '../data/site';
+import { readPdfs } from '../lib/papers';
 
-// the papers of a project, by their keys in publications.bib, each linked to its DOI or arXiv page when it has one
+// the papers of a project, by their keys in publications.bib, each linked to its DOI or arXiv page when it has one,
+// else to its PDF of src/data/papers.ts
+const pdfs = readPdfs(papers, publications.map((p) => p.key));
 const papersOf = (keys: string[]) =>
   keys.map((key) => {
     const pub = publications.find((p) => p.key === key);
     if (!pub) throw new Error(`research: no publication ${key} in src/data/publications.json`);
     const where = pub.kind === 'review' ? pub.venue : `${pub.venue.split(',')[0]}, ${pub.year}`;
-    return { title: pub.title, where, href: pub.links[0]?.url ?? null, status: pub.status === 'accepted' ? 'accepted' : null };
+    const href = pub.links[0]?.url ?? pdfs.get(key)?.url ?? null;
+    return { title: pub.title, where, href, status: pub.status === 'accepted' ? 'accepted' : null };
   });
 ---
 

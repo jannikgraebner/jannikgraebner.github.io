@@ -799,6 +799,11 @@ h3 {
   font-weight: 600;
 }
 
+/* which version a PDF is, after its label: "PDF (accepted manuscript)" */
+.pub-link-note {
+  font-weight: 400;
+}
+
 /* projects and talks lists */
 .rows {
   margin-top: 1.5rem;
