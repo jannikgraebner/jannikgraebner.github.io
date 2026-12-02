@@ -67,10 +67,10 @@ export const stills: Record<SceneId, Still> = {
     bodies: { europa: 9, titan: 9 },
     window: { width: 0.39, center: [0, 0] },
   },
-  // the flights of the two methods that arrive, the guidance network and the re-solve (not PD tracking, which the
-  // scene starts with), once both have arrived, without the stars that mark their arrivals. the re-solve is in the
-  // orange of the page's links here, not in the gold that tells it from the other methods in the figure (Jannik's
-  // choice for the teaser, Dec 2026)
+  // the flights of the two methods that arrive, the guidance network and the re-solve (the two the figure of the
+  // research page starts with), once both have arrived, without the stars that mark their arrivals. the re-solve is
+  // in the orange of the page's links here, not in the gold that tells it from the other methods in the figure
+  // (Jannik's choice for the teaser, Dec 2026)
   guidance: {
     panel: 'flights',
     at: 21,

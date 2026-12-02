@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { area, burnedAt, burns, dayAt, depth, glow, LAYERS, LEFT_OUT, line, methodsOf, PULSE, pulseAt, queryAt, scales, valueAt } from './guidance.ts';
+import { area, burnedAt, burns, dayAt, depth, glow, LAYERS, LEFT_OUT, line, methodsOf, PULSE, pulseAt, queryAt, scales, STARTS_WITH, valueAt } from './guidance.ts';
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const data = read('../../data/guidance.json');
@@ -32,6 +32,9 @@ test('the page shows the scene\'s methods but the ones it leaves out, and the fu
   assert.ok(methods.every((method) => !LEFT_OUT.includes(method.id)));
   assert.equal(methods[0].id, 'refined');
   assert.equal(methods[0].label, 'Guidance network');
+  // the page starts with the two methods that arrive, not with the scene file's two
+  assert.deepEqual(methods.filter((method) => method.on).map((method) => method.id), STARTS_WITH);
+  assert.deepEqual(STARTS_WITH, methods.filter((method) => method.arrives).map((method) => method.id));
   for (const method of methods) {
     assert.equal(method.arrives, method.error <= data.facts.tolerance);
     if (!method.arrives) {

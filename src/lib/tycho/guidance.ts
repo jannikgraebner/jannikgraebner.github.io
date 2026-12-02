@@ -28,7 +28,8 @@ export interface Guidance {
 export interface Method {
   id: string;
   label: string;
-  // whether the scene starts with the method's flight shown
+  // whether the method's flight is shown at the start: in the data as the scene's file has it, from methodsOf as the
+  // page has it (STARTS_WITH)
   on: boolean;
   // how far from the target orbit the method ends, and whether that is within the tolerance
   error: number;
@@ -43,10 +44,16 @@ export interface Method {
 // the page shows the scene's methods but the network without refinement, and calls the one with it by this name
 export const LEFT_OUT = ['network'];
 const NAMES: Record<string, string> = { refined: 'Guidance network' };
+// the methods whose flights the figure starts with: the two that arrive at the target orbit, the guidance network and
+// the re-solve. the scene's file starts as the deck's slide does, with PD tracking in place of the re-solve
+// (Jannik's choice for the page, Dec 2026)
+export const STARTS_WITH = ['refined', 'resolve'];
 
-// the methods of the page's tick boxes, in the scene's order and by the page's names
+// the methods of the page's tick boxes, in the scene's order, by the page's names, and ticked as the page starts
 export function methodsOf(data: Pick<Guidance, 'methods'>): Method[] {
-  return data.methods.filter(({ id }) => !LEFT_OUT.includes(id)).map((method) => ({ ...method, label: NAMES[method.id] ?? method.label }));
+  return data.methods
+    .filter(({ id }) => !LEFT_OUT.includes(id))
+    .map((method) => ({ ...method, label: NAMES[method.id] ?? method.label, on: STARTS_WITH.includes(method.id) }));
 }
 
 // the layers of the drawn network, by their numbers of nodes: a sketch of "state in, costates out", not its true size

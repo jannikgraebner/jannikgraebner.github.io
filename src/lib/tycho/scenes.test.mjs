@@ -133,6 +133,8 @@ test('the guidance scene shows the flights alone, with room for the page\'s own 
     const toggles = made.controls.filter((control) => control.kind === 'toggle').map((control) => control.variable);
     assert.deepEqual(toggles, methodsOf(guidance).map((method) => method.id));
     assert.deepEqual(Object.keys(made.variables), toggles);
+    // and the scene starts with the flights whose boxes start ticked
+    for (const method of methodsOf(guidance)) assert.equal(made.variables[method.id].default, method.on);
     // nothing of a method the page leaves out is drawn, or would ask for its variable
     for (const layer of made.views.flights.layers) assert.ok(!LEFT_OUT.includes(layer.visible?.var));
   }

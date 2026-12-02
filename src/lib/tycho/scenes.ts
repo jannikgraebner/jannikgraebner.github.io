@@ -7,7 +7,7 @@
 // scene's foreground and background (its `theme` attribute)
 
 import { readable } from './colors.ts';
-import { LEFT_OUT } from './guidance.ts';
+import { LEFT_OUT, STARTS_WITH } from './guidance.ts';
 
 export type SceneId = 'reverse-diffusion' | 'homotopy' | 'guidance';
 export type Variant = 'wide' | 'narrow';
@@ -362,6 +362,10 @@ export const specs: Record<SceneId, SceneSpec> = {
       const shown = (variable: string | undefined) => variable === undefined || !LEFT_OUT.includes(variable);
       scene.controls = scene.controls.filter((control: Scene) => shown(control.variable));
       for (const variable of LEFT_OUT) delete scene.variables[variable];
+      // the flights the page starts with, which are not the slide's
+      for (const [variable, toggle] of Object.entries<Scene>(scene.variables)) {
+        if (toggle.kind === 'toggle') toggle.default = STARTS_WITH.includes(variable);
+      }
       flights.layers = flights.layers.filter((layer: Scene) => shown(layer.visible?.var));
       for (const layer of flights.layers) {
         // on a slide the lines are heavy; in a figure of the page's width they are a little lighter

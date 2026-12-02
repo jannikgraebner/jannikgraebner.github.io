@@ -1,10 +1,10 @@
 ---
 // over the guidance figure, in the page's own type: a tick box per guidance method, which shows or hides the method's
 // flight in the scene (the script hands each tick to the viewer's own toggle), and what the scene's other lines are.
-// the methods and whether they start ticked are the scene's (src/data/guidance.json), by the page's names and without
-// the ones the page leaves out, as the adapted scene has them (src/lib/tycho/scenes.ts). the swatches take the scene's
-// colors from --scene-*, which the figure sets on its <figure> once the scene is adapted (src/lib/tycho/figure.ts);
-// until then they have the page's colors
+// the methods are the scene's (src/data/guidance.json), by the page's names and without the ones the page leaves out,
+// and they start ticked as the page has them (STARTS_WITH in src/lib/tycho/guidance.ts), all as in the adapted scene
+// (src/lib/tycho/scenes.ts). the swatches take the scene's colors from --scene-*, which the figure sets on its
+// <figure> once the scene is adapted (src/lib/tycho/figure.ts); until then they have the page's colors
 import data from '../data/guidance.json';
 import { methodsOf, type Guidance } from '../lib/tycho/guidance';
 
