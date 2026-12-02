@@ -72,7 +72,7 @@
         "me": false
       }
     ],
-    "venue": "Submitted to the Journal of Guidance, Control, and Dynamics",
+    "venue": "Under review at the Journal of Guidance, Control, and Dynamics",
     "note": null,
     "year": 2026,
     "month": null,
@@ -170,7 +170,7 @@
       }
     ],
     "venue": "AAS/AIAA Astrodynamics Specialist Conference, Whistler, BC, Canada",
-    "note": null,
+    "note": "Paper AAS 26-1049",
     "year": 2026,
     "month": 7,
     "date": "2026-07-01",
@@ -198,7 +198,7 @@
       }
     ],
     "venue": "AAS/AIAA Astrodynamics Specialist Conference, Whistler, BC, Canada",
-    "note": null,
+    "note": "Paper AAS 26-1042",
     "year": 2026,
     "month": 7,
     "date": "2026-07-01",
@@ -230,8 +230,8 @@
     "award": null,
     "links": [
       {
-        "label": "arXiv",
-        "url": "https://arxiv.org/abs/2512.08705"
+        "label": "DOI",
+        "url": "https://doi.org/10.2514/6.2026-1075"
       }
     ]
   },
@@ -320,7 +320,7 @@
       }
     ],
     "venue": "AAS/AIAA Space Flight Mechanics Meeting, Kaua'i, HI",
-    "note": null,
+    "note": "Paper AAS 25-319",
     "year": 2025,
     "month": 1,
     "date": "2025-01-01",
@@ -357,7 +357,7 @@
       }
     ],
     "venue": "AAS/AIAA Astrodynamics Specialist Conference, Broomfield, CO",
-    "note": null,
+    "note": "Paper AAS 24-213",
     "year": 2024,
     "month": 8,
     "date": "2024-08-01",
@@ -410,7 +410,7 @@
       }
     ],
     "venue": "AAS/AIAA Astrodynamics Specialist Conference, Broomfield, CO",
-    "note": null,
+    "note": "Paper AAS 24-226",
     "year": 2024,
     "month": 8,
     "date": "2024-08-01",
