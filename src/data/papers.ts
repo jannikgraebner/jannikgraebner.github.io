@@ -11,9 +11,11 @@
 // build fails on a file that is missing here, and on an entry without its file or its paper
 import type { Version } from '../lib/papers';
 
-// the arXiv versions: 2611.29100v1 (the manuscript submitted to JGCD), 2512.08705v1, and 2410.02976v2
+// the arXiv versions: 2611.29100v1 (the manuscript submitted to JGCD), 2512.08705v1, 2510.02527v1 (the
+// extended version of AAS 25-634, under the conference paper's title), and 2410.02976v2
 export const papers: Record<string, Version> = {
   graebner2026jgcd: 'preprint',
   graebner2026gradient: 'preprint',
+  graebner2025selfsupervised: 'preprint',
   graebner2024learning: 'preprint',
 };
