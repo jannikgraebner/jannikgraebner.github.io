@@ -28,10 +28,8 @@ export const projects: Project[] = [
     title: 'Autonomous spacecraft guidance',
     teaser: 'A neural network is used to replan a trajectory on board after a thruster outage.',
     text: [
-      'A spacecraft far from Earth cannot always wait for a new plan from the ground. We train a neural network that predicts, from the spacecraft’s current state, the costates of an optimal path to the target, so the spacecraft can replan on its own.',
-      'The costates are seven numbers that fix the rest of the flight: they give the direction of thrust at every moment and, through the switching function, whether the engine fires or the spacecraft coasts. Small errors in them grow quickly, so the spacecraft queries the network again at regular intervals, and corrects each prediction with a few steps of a differential corrector before it flies on.',
-      'In the example below, a transfer from a high Earth orbit to a halo orbit beyond the Moon, the engine fails for 2.1 days soon after the departure. Once it works again, four guidance methods fly the rest: our guidance network, two controllers that steer back to the original plan (PD and LQR tracking), and solving the optimal-control problem again on board (with SNOPT). Here the guidance network and the re-solve arrive at the target orbit, and the network adds half as much fuel.',
-      'In the figure, a star marks an arrival at the target orbit within the tolerance, and a cross a miss. For the guidance network, the sketch of the network lights up at each of its 14 queries, and the switching function is drawn as the spacecraft flies: the engine fires while it is positive (shaded), and the dotted curve is the switching function of the nominal plan.',
+      'When a spacecraft deviates from its nominal path, for example after a thruster outage, a new trajectory needs to be generated. Doing this autonomously is challenging, because onboard flight computers can rarely solve the optimal control problem reliably from a cold start. We train a neural network to predict the initial costates of the indirect approach. A guidance algorithm then builds a recovery trajectory from repeated queries of the network at low computational cost.',
+      'The animation shows a nominal transfer from a high Earth orbit to a halo orbit beyond the Moon. After a 2.1-day thruster outage, our guidance network successfully generates a recovery trajectory, with the corresponding switching function shown at the bottom. You can use the toggles at the top to compare it with common trajectory-tracking methods, which fail in this scenario, and with a re-solve by the numerical solver SNOPT, which succeeds but requires more fuel and is computationally more expensive.',
     ],
     scene: 'guidance',
     label:
@@ -44,8 +42,8 @@ export const projects: Project[] = [
     title: 'Global search with diffusion models',
     teaser: 'A diffusion model generates many initial guesses at once for low-thrust transfers.',
     text: [
-      'Designing a low-thrust transfer means solving an optimal-control problem, and the solver converges only from a good starting guess. With the indirect method, that guess is a handful of numbers, the initial costates, and the problem has many local solutions.',
-      'We train a diffusion model on many previously solved transfers, so that it can generate good guesses for a new problem, many at once. The example is a transfer from a geostationary transfer orbit (GTO) to a halo orbit near the Moon. The animation follows one sample as its noise is removed: its trajectory, and next to it the costates of 1,500 samples, with that sample in red.',
+      'The global search for optimal low-thrust trajectories is computationally expensive, especially during preliminary mission design, when problem parameters are often not yet fully defined. With the indirect method, the main difficulty is finding good initial guesses for the non-intuitive costate variables. We train a conditional diffusion model to learn the structure of high-quality solutions in costate space, so that it can generate initial costates for new mission parameters.',
+      'The animation visualizes the reverse diffusion process for a transfer from a geostationary transfer orbit (GTO) to a halo orbit near the Moon. The right panel shows the costate distribution in principal component (PC) space, which evolves from a Gaussian into a structured data distribution. The left panel shows the trajectory that corresponds to the sample highlighted in red, in the rotating frame of the circular restricted three-body problem.',
     ],
     scene: 'reverse-diffusion',
     label:
@@ -58,8 +56,8 @@ export const projects: Project[] = [
     title: 'Transfer learning with MCMC',
     teaser: 'A model trained in the Jupiter–Europa system is carried over to Saturn–Titan.',
     text: [
-      'A diffusion model only knows the problem it was trained on. Here, a model trained on low-thrust transfers between two distant retrograde orbits (DROs) around Jupiter’s moon Europa is carried over to the same kind of transfer at Saturn’s moon Titan.',
-      'The mass ratio of the system is changed in small steps by a homotopy parameter h, from Jupiter–Europa (h = 0) to Saturn–Titan (h = 1). At each step, gradient-based MCMC sampling (MALA) moves the samples to the new dynamics, and the model is then fine-tuned on the result. For each step, the figure shows an example transfer between the initial and the target DRO, and the time of flight and fuel use of the feasible samples, with the Pareto-optimal ones.',
+      'Diffusion models can accelerate the global search for low-thrust trajectories, but generating their training data remains expensive. We propose a transfer-learning framework that makes better use of past data: a homotopy changes a mission parameter in small steps, Markov chain Monte Carlo (MCMC) moves the samples to each new problem, and the results are used to fine-tune the diffusion model.',
+      'The animation visualizes a continuation in the mass ratio of the circular restricted three-body problem for a transfer between two distant retrograde orbits (DROs). Starting from the Jupiter–Europa system (h = 0), the continuation parameter h is increased in discrete steps until it reaches the Saturn–Titan system (h = 1). For each step, the corresponding solutions found with MCMC are shown in the trade space of fuel consumption and time of flight, with one example trajectory drawn on the left.',
     ],
     scene: 'homotopy',
     label:
